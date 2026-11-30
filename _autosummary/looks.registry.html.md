@@ -274,7 +274,7 @@ That key is taken. Last-write-wins would change what a stored plan runs.
 
 The shape an implementation key must have, in words, for error messages.
 
-### looks.registry.REGISTRY *= EffectRegistry(name='looks', effects=21, implementations=24)*
+### looks.registry.REGISTRY *= EffectRegistry(name='looks', effects=22, implementations=25)*
 
 The registry the compiler uses when not given another.
 

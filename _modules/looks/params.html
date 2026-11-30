@@ -127,6 +127,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.motion.html">looks.motion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.params.html">looks.params</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.pipe.html">looks.pipe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.region.html">looks.region</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.registry.html">looks.registry</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.spec.html">looks.spec</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/looks.stages.html">looks.stages</a></li>
@@ -724,89 +725,101 @@
 </span><span id="line-511">        <span class="n">vector</span><span class="p">(</span><span class="s2">"wavelengths"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">DFLT_RIPPLE_WAVELENGTHS</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">low_open</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
 </span><span id="line-512">        <span class="n">real</span><span class="p">(</span><span class="s2">"bloom"</span><span class="p">,</span> <span class="n">DFLT_RIPPLE_BLOOM</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
 </span><span id="line-513">    <span class="p">),</span>
-</span><span id="line-514">    <span class="s2">"gate_weave"</span><span class="p">:</span> <span class="n">_params</span><span class="p">(</span>
-</span><span id="line-515">        <span class="n">whole</span><span class="p">(</span><span class="s2">"amplitude"</span><span class="p">,</span> <span class="n">DFLT_WEAVE_AMPLITUDE</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
-</span><span id="line-516">        <span class="n">vector</span><span class="p">(</span><span class="s2">"frequency"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">DFLT_WEAVE_FREQUENCY</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
-</span><span id="line-517">    <span class="p">),</span>
-</span><span id="line-518"><span class="p">}</span>
-</span><span id="line-519">
-</span><span id="line-520"><span class="c1">#: A refused key that deserves more than "unknown parameter".</span>
-</span><span id="line-521"><span class="n">PARAM_HINTS</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-522">    <span class="p">(</span><span class="s2">"grain"</span><span class="p">,</span> <span class="s2">"temporal"</span><span class="p">):</span> <span class="p">(</span>
-</span><span id="line-523">        <span class="s2">"there is no 'temporal' switch: grain is always re-drawn per frame, "</span>
-</span><span id="line-524">        <span class="s2">"because static noise reads as dirt on the lens, not as grain"</span>
+</span><span id="line-514">    <span class="c1"># `regions` is data, `[(t, x, y, w, h), ...]` in seconds and fractions of the</span>
+</span><span id="line-515">    <span class="c1"># frame; `looks.region` checks its shape and builds the schedule.</span>
+</span><span id="line-516">    <span class="s2">"region"</span><span class="p">:</span> <span class="n">_params</span><span class="p">(</span>
+</span><span id="line-517">        <span class="n">anything</span><span class="p">(</span><span class="s2">"regions"</span><span class="p">),</span>
+</span><span id="line-518">        <span class="n">choice</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"pixelate"</span><span class="p">,</span> <span class="s2">"blur"</span><span class="p">,</span> <span class="s2">"fill"</span><span class="p">),</span> <span class="s2">"pixelate"</span><span class="p">),</span>
+</span><span id="line-519">        <span class="n">whole</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">1024</span><span class="p">),</span>
+</span><span id="line-520">        <span class="n">real</span><span class="p">(</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">low_open</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+</span><span id="line-521">        <span class="n">real</span><span class="p">(</span><span class="s2">"pad"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+</span><span id="line-522">        <span class="n">real</span><span class="p">(</span><span class="s2">"min_size"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+</span><span id="line-523">        <span class="n">real</span><span class="p">(</span><span class="s2">"union_s"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+</span><span id="line-524">        <span class="n">real</span><span class="p">(</span><span class="s2">"max_gap_s"</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">low_open</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
 </span><span id="line-525">    <span class="p">),</span>
-</span><span id="line-526"><span class="p">}</span>
-</span><span id="line-527">
-</span><span id="line-528">
+</span><span id="line-526">    <span class="s2">"gate_weave"</span><span class="p">:</span> <span class="n">_params</span><span class="p">(</span>
+</span><span id="line-527">        <span class="n">whole</span><span class="p">(</span><span class="s2">"amplitude"</span><span class="p">,</span> <span class="n">DFLT_WEAVE_AMPLITUDE</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+</span><span id="line-528">        <span class="n">vector</span><span class="p">(</span><span class="s2">"frequency"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">DFLT_WEAVE_FREQUENCY</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+</span><span id="line-529">    <span class="p">),</span>
+</span><span id="line-530"><span class="p">}</span>
+</span><span id="line-531">
+</span><span id="line-532"><span class="c1">#: A refused key that deserves more than "unknown parameter".</span>
+</span><span id="line-533"><span class="n">PARAM_HINTS</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-534">    <span class="p">(</span><span class="s2">"grain"</span><span class="p">,</span> <span class="s2">"temporal"</span><span class="p">):</span> <span class="p">(</span>
+</span><span id="line-535">        <span class="s2">"there is no 'temporal' switch: grain is always re-drawn per frame, "</span>
+</span><span id="line-536">        <span class="s2">"because static noise reads as dirt on the lens, not as grain"</span>
+</span><span id="line-537">    <span class="p">),</span>
+</span><span id="line-538"><span class="p">}</span>
+</span><span id="line-539">
+</span><span id="line-540">
 <div class="viewcode-block" id="check_params">
 <a class="viewcode-back" href="../../_autosummary/looks.params.html#looks.params.check_params">[docs]</a>
-</span><span id="line-529"><span class="k">def</span><span class="w"> </span><span class="nf">check_params</span><span class="p">(</span>
-</span><span id="line-530">    <span class="n">effect</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-531">    <span class="n">params</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
-</span><span id="line-532">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-533">    <span class="n">schemas</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">]]</span> <span class="o">=</span> <span class="n">EFFECT_PARAMS</span><span class="p">,</span>
-</span><span id="line-534">    <span class="n">pix_fmt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-535"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-536"><span class="w">    </span><span class="sd">"""Refuse an unknown key or a value the effect could not honour.</span>
-</span><span id="line-537">
-</span><span id="line-538"><span class="sd">    An effect with no schema is not checked. Only present keys are checked:</span>
-</span><span id="line-539"><span class="sd">    an absent one takes its declared default, so a check never has a second</span>
-</span><span id="line-540"><span class="sd">    copy of it.</span>
-</span><span id="line-541">
-</span><span id="line-542"><span class="sd">    ``pix_fmt`` is the pixel format the effect receives, or one of the same</span>
-</span><span id="line-543"><span class="sd">    bit depth, when the caller knows it; a parameter that depends on it (a</span>
-</span><span id="line-544"><span class="sd">    ``curves`` x-point, issue #33) is checked against it too. ``None`` checks</span>
-</span><span id="line-545"><span class="sd">    only what holds for every format.</span>
-</span><span id="line-546">
-</span><span id="line-547"><span class="sd">    &gt;&gt;&gt; check_params("curves", {"all": [(0, 0), (0.5, 0.5), (0.501, 1)]})</span>
-</span><span id="line-548"><span class="sd">    &gt;&gt;&gt; check_params("curves", {"all": [(0, 0), (0.5, 0.5), (0.501, 1)]}, pix_fmt="rgb24")</span>
-</span><span id="line-549"><span class="sd">    Traceback (most recent call last):</span>
-</span><span id="line-550"><span class="sd">    ...</span>
-</span><span id="line-551"><span class="sd">    looks.params.ParamError: curves: all: x-points 0.5 and 0.501 fall in one code value of rgb24 (8-bit), which curves refuses</span>
-</span><span id="line-552">
-</span><span id="line-553"><span class="sd">    Raises:</span>
-</span><span id="line-554"><span class="sd">        ParamError: Naming the effect, the key and what it expects.</span>
-</span><span id="line-555"><span class="sd">    """</span>
-</span><span id="line-556">    <span class="n">schema</span> <span class="o">=</span> <span class="n">schemas</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">effect</span><span class="p">)</span>
-</span><span id="line-557">    <span class="k">if</span> <span class="n">schema</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-558">        <span class="k">return</span>
-</span><span id="line-559">    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-560">        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">schema</span><span class="p">:</span>
-</span><span id="line-561">            <span class="n">hint</span> <span class="o">=</span> <span class="n">PARAM_HINTS</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">effect</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
-</span><span id="line-562">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span>
-</span><span id="line-563">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-564">                <span class="k">if</span> <span class="n">hint</span>
-</span><span id="line-565">                <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: unknown parameter </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">; it takes </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-566">            <span class="p">)</span>
-</span><span id="line-567">        <span class="n">param</span> <span class="o">=</span> <span class="n">schema</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-</span><span id="line-568">        <span class="k">if</span> <span class="ow">not</span> <span class="n">param</span><span class="o">.</span><span class="n">is_type</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
-</span><span id="line-569">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span>
-</span><span id="line-570">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be </span><span class="si">{</span><span class="n">param</span><span class="o">.</span><span class="n">type_expects</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span id="line-571">            <span class="p">)</span>
-</span><span id="line-572">        <span class="k">if</span> <span class="ow">not</span> <span class="n">param</span><span class="o">.</span><span class="n">accepts</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
-</span><span id="line-573">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">param</span><span class="o">.</span><span class="n">expects</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-574">        <span class="n">misfit</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">pix_fmt</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">param</span><span class="o">.</span><span class="n">fits_format</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">pix_fmt</span><span class="p">)</span>
-</span><span id="line-575">        <span class="k">if</span> <span class="n">misfit</span><span class="p">:</span>
-</span><span id="line-576">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">misfit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+</span><span id="line-541"><span class="k">def</span><span class="w"> </span><span class="nf">check_params</span><span class="p">(</span>
+</span><span id="line-542">    <span class="n">effect</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-543">    <span class="n">params</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+</span><span id="line-544">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-545">    <span class="n">schemas</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">]]</span> <span class="o">=</span> <span class="n">EFFECT_PARAMS</span><span class="p">,</span>
+</span><span id="line-546">    <span class="n">pix_fmt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-547"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-548"><span class="w">    </span><span class="sd">"""Refuse an unknown key or a value the effect could not honour.</span>
+</span><span id="line-549">
+</span><span id="line-550"><span class="sd">    An effect with no schema is not checked. Only present keys are checked:</span>
+</span><span id="line-551"><span class="sd">    an absent one takes its declared default, so a check never has a second</span>
+</span><span id="line-552"><span class="sd">    copy of it.</span>
+</span><span id="line-553">
+</span><span id="line-554"><span class="sd">    ``pix_fmt`` is the pixel format the effect receives, or one of the same</span>
+</span><span id="line-555"><span class="sd">    bit depth, when the caller knows it; a parameter that depends on it (a</span>
+</span><span id="line-556"><span class="sd">    ``curves`` x-point, issue #33) is checked against it too. ``None`` checks</span>
+</span><span id="line-557"><span class="sd">    only what holds for every format.</span>
+</span><span id="line-558">
+</span><span id="line-559"><span class="sd">    &gt;&gt;&gt; check_params("curves", {"all": [(0, 0), (0.5, 0.5), (0.501, 1)]})</span>
+</span><span id="line-560"><span class="sd">    &gt;&gt;&gt; check_params("curves", {"all": [(0, 0), (0.5, 0.5), (0.501, 1)]}, pix_fmt="rgb24")</span>
+</span><span id="line-561"><span class="sd">    Traceback (most recent call last):</span>
+</span><span id="line-562"><span class="sd">    ...</span>
+</span><span id="line-563"><span class="sd">    looks.params.ParamError: curves: all: x-points 0.5 and 0.501 fall in one code value of rgb24 (8-bit), which curves refuses</span>
+</span><span id="line-564">
+</span><span id="line-565"><span class="sd">    Raises:</span>
+</span><span id="line-566"><span class="sd">        ParamError: Naming the effect, the key and what it expects.</span>
+</span><span id="line-567"><span class="sd">    """</span>
+</span><span id="line-568">    <span class="n">schema</span> <span class="o">=</span> <span class="n">schemas</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">effect</span><span class="p">)</span>
+</span><span id="line-569">    <span class="k">if</span> <span class="n">schema</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-570">        <span class="k">return</span>
+</span><span id="line-571">    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-572">        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">schema</span><span class="p">:</span>
+</span><span id="line-573">            <span class="n">hint</span> <span class="o">=</span> <span class="n">PARAM_HINTS</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">effect</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+</span><span id="line-574">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span>
+</span><span id="line-575">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-576">                <span class="k">if</span> <span class="n">hint</span>
+</span><span id="line-577">                <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: unknown parameter </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">; it takes </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-578">            <span class="p">)</span>
+</span><span id="line-579">        <span class="n">param</span> <span class="o">=</span> <span class="n">schema</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+</span><span id="line-580">        <span class="k">if</span> <span class="ow">not</span> <span class="n">param</span><span class="o">.</span><span class="n">is_type</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+</span><span id="line-581">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span>
+</span><span id="line-582">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be </span><span class="si">{</span><span class="n">param</span><span class="o">.</span><span class="n">type_expects</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span id="line-583">            <span class="p">)</span>
+</span><span id="line-584">        <span class="k">if</span> <span class="ow">not</span> <span class="n">param</span><span class="o">.</span><span class="n">accepts</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+</span><span id="line-585">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">param</span><span class="o">.</span><span class="n">expects</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-586">        <span class="n">misfit</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">pix_fmt</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">param</span><span class="o">.</span><span class="n">fits_format</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">pix_fmt</span><span class="p">)</span>
+</span><span id="line-587">        <span class="k">if</span> <span class="n">misfit</span><span class="p">:</span>
+</span><span id="line-588">            <span class="k">raise</span> <span class="n">ParamError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">effect</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">misfit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
-</span><span id="line-577">
-</span><span id="line-578">
+</span><span id="line-589">
+</span><span id="line-590">
 <div class="viewcode-block" id="with_defaults">
 <a class="viewcode-back" href="../../_autosummary/looks.params.html#looks.params.with_defaults">[docs]</a>
-</span><span id="line-579"><span class="k">def</span><span class="w"> </span><span class="nf">with_defaults</span><span class="p">(</span>
-</span><span id="line-580">    <span class="n">effect</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-581">    <span class="n">params</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
-</span><span id="line-582">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-583">    <span class="n">schemas</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">]]</span> <span class="o">=</span> <span class="n">EFFECT_PARAMS</span><span class="p">,</span>
-</span><span id="line-584"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-585"><span class="w">    </span><span class="sd">"""The parameters with every declared default filled in; the input is untouched."""</span>
-</span><span id="line-586">    <span class="n">defaults</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-587">        <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">default</span>
-</span><span id="line-588">        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">schemas</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">effect</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-</span><span id="line-589">        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">NO_DEFAULT</span>
-</span><span id="line-590">    <span class="p">}</span>
-</span><span id="line-591">    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">defaults</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">}</span></div>
+</span><span id="line-591"><span class="k">def</span><span class="w"> </span><span class="nf">with_defaults</span><span class="p">(</span>
+</span><span id="line-592">    <span class="n">effect</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-593">    <span class="n">params</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+</span><span id="line-594">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-595">    <span class="n">schemas</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Param</span><span class="p">]]</span> <span class="o">=</span> <span class="n">EFFECT_PARAMS</span><span class="p">,</span>
+</span><span id="line-596"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-597"><span class="w">    </span><span class="sd">"""The parameters with every declared default filled in; the input is untouched."""</span>
+</span><span id="line-598">    <span class="n">defaults</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-599">        <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">default</span>
+</span><span id="line-600">        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">schemas</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">effect</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+</span><span id="line-601">        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">NO_DEFAULT</span>
+</span><span id="line-602">    <span class="p">}</span>
+</span><span id="line-603">    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">defaults</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">}</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -821,7 +834,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=b345ff55"></script>
+    <script src="../../_static/documentation_options.js?v=78cc6f98"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

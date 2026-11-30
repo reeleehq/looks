@@ -4320,6 +4320,7 @@ A path whose window size varies, compiled to `zoompan`.
 | [`motion`](looks.motion.html.md#module-looks.motion)                     | A camera path, compiled to an ffmpeg fragment — the compile half of RULE G.           |
 | [`params`](looks.params.html.md#module-looks.params)                     | One parameter schema per effect: names, types, defaults and bounds, once.             |
 | [`pipe`](looks.pipe.html.md#module-looks.pipe)                         | A plan that mixes backends, as a pipe — emitted as data, never spawned.               |
+| [`region`](looks.region.html.md#module-looks.region)                     | A tracked region, compiled to a per-frame condition: the data half of `region`.       |
 | [`registry`](looks.registry.html.md#module-looks.registry)                 | Which implementations exist, and how to reach the code behind a plan.                 |
 | [`spec`](looks.spec.html.md#module-looks.spec)                         | What a stylization *is*, before anything runs.                                        |
 | [`stages`](looks.stages.html.md#module-looks.stages)                     | The canonical stage order, and a check that warns when a Look departs from it.        |

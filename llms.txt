@@ -21,12 +21,13 @@
 - [looks.motion](_autosummary/looks.motion.html.md): A camera path, compiled to an ffmpeg fragment — the compile half of RULE G.
 - [looks.params](_autosummary/looks.params.html.md): One parameter schema per effect: names, types, defaults and bounds, once.
 - [looks.pipe](_autosummary/looks.pipe.html.md): A plan that mixes backends, as a pipe — emitted as data, never spawned.
+- [looks.region](_autosummary/looks.region.html.md): A tracked region, compiled to a per-frame condition: the data half of &#96;region&#96;.
 - [looks.registry](_autosummary/looks.registry.html.md): Which implementations exist, and how to reach the code behind a plan.
 - [looks.spec](_autosummary/looks.spec.html.md): What a stylization &#42;is&#42;, before anything runs. Pure data, no I/O, no registry.
 - [looks.stages](_autosummary/looks.stages.html.md): The canonical stage order, and a check that warns when a Look departs from it.
 - [looks.transition](_autosummary/looks.transition.html.md): How one shot gives way to the next — the vocabulary, not the graph.
 - [For AI agents](ai-agents.html.md): &#96;looks&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-26 17:30 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-30 23:34 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
 
 ## Optional
 

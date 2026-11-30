@@ -1,0 +1,25 @@
+looks.region
+============
+
+.. automodule:: looks.region
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      WHOLE_FRAME
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      region_condition
+      region_schedule
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      RegionError
+   

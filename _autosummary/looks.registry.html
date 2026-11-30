@@ -36,7 +36,7 @@
 <link href="../search.html" rel="search" title="Search"/>
 <link href="../genindex.html" rel="index" title="Index"/>
 <link href="looks.spec.html" rel="next" title="looks.spec"/>
-<link href="looks.pipe.html" rel="prev" title="looks.pipe"/>
+<link href="looks.region.html" rel="prev" title="looks.region"/>
 </head>
 <body :class="{ 'overflow-hidden': showSidebar }" class="min-h-screen font-sans antialiased bg-background text-foreground" x-data="{ showSidebar: false, showScrollTop: false }">
 <div @click.self="showSidebar = false" class="fixed inset-0 z-50 overflow-hidden bg-background/80 backdrop-blur-sm md:hidden" x-cloak="" x-show="showSidebar"></div><div class="relative flex flex-col min-h-screen" id="page"><a class="absolute top-0 left-0 z-[100] block bg-background p-4 text-xl transition -translate-x-full opacity-0 focus:translate-x-0 focus:opacity-100" href="#content">
@@ -97,6 +97,7 @@
 <li class="toctree-l3"><a class="reference internal" href="looks.motion.html">looks.motion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.params.html">looks.params</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.pipe.html">looks.pipe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="looks.region.html">looks.region</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">looks.registry</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.spec.html">looks.spec</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.stages.html">looks.stages</a></li>
@@ -467,7 +468,7 @@ declared <code class="docutils literal notranslate"><span class="pre">rgb_only</
 </dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="looks.registry.REGISTRY">
-<span class="sig-prename descclassname"><span class="pre">looks.registry.</span></span><span class="sig-name descname"><span class="pre">REGISTRY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">EffectRegistry(name='looks',</span> <span class="pre">effects=21,</span> <span class="pre">implementations=24)</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.registry.REGISTRY" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.registry.REGISTRY'">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">looks.registry.</span></span><span class="sig-name descname"><span class="pre">REGISTRY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">EffectRegistry(name='looks',</span> <span class="pre">effects=22,</span> <span class="pre">implementations=25)</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.registry.REGISTRY" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.registry.REGISTRY'">¶</a></dt>
 <dd><p>The registry the compiler uses when not given another.</p>
 </dd></dl>
 <dl class="py exception">
@@ -576,7 +577,7 @@ declared <code class="docutils literal notranslate"><span class="pre">rgb_only</
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=b345ff55"></script>
+<script src="../_static/documentation_options.js?v=78cc6f98"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

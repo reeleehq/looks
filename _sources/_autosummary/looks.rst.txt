@@ -175,6 +175,7 @@
    motion
    params
    pipe
+   region
    registry
    spec
    stages

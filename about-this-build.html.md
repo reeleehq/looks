@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-11-26 17:30 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/21f69dbf0576171f3a679ac323ab76ab94f3ffe9"><code>21f69db</code></a> on branch <code>main</code>, for **looks 0.0.43** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 23:34 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/b3020f11b38bfcb1fdf671c5357bac508ab8ddd0"><code>b3020f1</code></a> on branch <code>main</code>, for **looks 0.0.44** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,9 +11,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/looks/commit/21f69dbf0576171f3a679ac323ab76ab94f3ffe9"><code>21f69dbf0576171f3a679ac323ab76ab94f3ffe9</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/looks/commit/b3020f11b38bfcb1fdf671c5357bac508ab8ddd0"><code>b3020f11b38bfcb1fdf671c5357bac508ab8ddd0</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.43</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.44</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/looks</code>                                                                                                        |
 
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/looks</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/45867864936">45867864936</a>       |
+| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/46537209640">46537209640</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>498da46bf87352759b998bac88be57385fe752c6</code> (in the history of the built commit) |
+| Event commit | <code>1e253fedec0a5406d9abf0c8be26c9476cdf4ab4</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/looks/0.0.43/">0.0.43</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/looks/0.0.44/">0.0.44</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout 21f69dbf0576171f3a679ac323ab76ab94f3ffe9
+git checkout b3020f11b38bfcb1fdf671c5357bac508ab8ddd0
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
