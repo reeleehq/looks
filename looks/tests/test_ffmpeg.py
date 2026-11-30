@@ -65,6 +65,7 @@ PARAMS = {
     "grain": {"strength": 7, "seed": 7},
     "gate_weave": {},
     "ripple": {"start_s": 0, "duration_s": 1},
+    "region": {"regions": [(0, 0.25, 0.25, 0.5, 0.5)]},
 }
 
 

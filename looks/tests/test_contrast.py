@@ -59,7 +59,7 @@ COLOUR_SOURCE = "testsrc2=size=64x64:rate=5:d=1"
 
 #: The effects this sweep cannot construct from a bare params dict, and why:
 #: `fit`/`fill`/`stretch` need a target `Size`, `lut3d` needs a cube file on
-#: disk, `gradient_map` needs a `Ramp`, and `motion` needs keyframes. PINNED
+#: disk, `gradient_map` needs a `Ramp`, `motion` needs keyframes, and `region` needs boxes. PINNED
 #: rather than tolerated: every effect outside the sweep is an effect rule 26
 #: is not enforced on, so the list has to shrink or change deliberately. None
 #: of the six emits `curves` today — they emit `scale`/`pad`/`lut3d`/`crop` —
@@ -70,6 +70,7 @@ UNREACHABLE_BY_THIS_SWEEP = [
     "gradient_map",
     "lut3d",
     "motion",
+    "region",
     "stretch",
 ]
 

@@ -476,6 +476,7 @@ _SWEEP_PARAMS = {
     "stretch": {"target": "64x36"},
     "curves": {"all": [(0, 0), (1, 1)]},
     "ripple": {"start_s": 0, "duration_s": 1},
+    "region": {"regions": [(0, 0.25, 0.25, 0.5, 0.5)]},
     "gradient_map": {"stops": [[8.2, "#2E0C18"], [100.0, "#FEF0DC"]], "size": 9},
     # A zoom, which compiles to `zoompan`: 8-bit only, measured on 6.1 and 9.0.
     # A pan compiles to `crop` and keeps depth, so `motion`'s depth depends on

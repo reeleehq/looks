@@ -77,6 +77,7 @@ RESAMPLING_EFFECTS = frozenset(
         "motion",
         "gate_weave",
         "ripple",
+        "region",
         "lut3d",
         "gradient_map",
         "blur",
