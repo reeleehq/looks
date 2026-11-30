@@ -974,6 +974,15 @@ def register_defaults(registry: Optional[EffectRegistry] = None) -> EffectRegist
         keeps_depth=True,
     )
     add(
+        "region.ffmpeg.blend",
+        ("split", "pixelize", "gblur", "lutyuv", "blend"),
+        _region_compiler,
+        # A branch, and it reads the clock through the box's schedule.
+        timeline=False,
+        time_varying=True,
+        keeps_depth=True,
+    )
+    add(
         "ripple.ffmpeg.geq",
         ("split", "gblur", "lutyuv", "blend", "geq"),
         _ripple_compiler,
@@ -1266,6 +1275,42 @@ def _grain_compiler(params, **_kw):
             },
         )
     }
+
+
+def _region_compiler(params, **_kw):
+    """An effect inside a tracked box only: the whole picture is processed, then
+    ``blend`` keeps the processed pixel where the box is and the original elsewhere.
+
+    The box schedule is :func:`looks.region.region_schedule` (padding, floor,
+    temporal union, hold limit, whole frame wherever no box holds), compiled by
+    :func:`looks.region.region_condition` into the ``blend`` expression, so one
+    fragment follows any number of per-frame boxes.
+
+    >>> from looks.params import with_defaults
+    >>> f = _region_compiler(with_defaults("region", {"regions": [(0, .1, .1, .2, .2)]}))
+    >>> f["filter"].startswith("split[lk_region_a][lk_region_b];[lk_region_b]pixelize=w=18:h=18")
+    True
+    """
+    from looks.region import region_condition, region_schedule
+
+    schedule = region_schedule(
+        params["regions"],
+        pad=float(params["pad"]),
+        min_size=float(params["min_size"]),
+        union_s=float(params["union_s"]),
+        max_gap_s=float(params["max_gap_s"]),
+    )
+    cell = int(params["cell"])
+    mode = params["mode"]
+    if mode == "pixelate":
+        process = filter_string("pixelize", {"w": cell, "h": cell, "mode": "avg"})
+    elif mode == "blur":
+        process = filter_string("gblur", {"sigma": _num(float(params["sigma"]))})
+    else:  # fill: black
+        process = filter_string("lutyuv", {"y": "minval", "u": 128, "v": 128})
+    a, b, p = (f"[{LABEL_NAMESPACE}region_{name}]" for name in "abp")
+    keep = filter_string("blend", {"all_expr": f"if({region_condition(schedule)},B,A)"})
+    return {"filter": f"split{a}{b};{b}{process}{p};{a}{p}{keep}"}
 
 
 def _gate_weave_compiler(params, *, clip=None, **_kw):

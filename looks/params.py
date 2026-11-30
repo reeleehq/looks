@@ -511,6 +511,18 @@ EFFECT_PARAMS: Mapping[str, Mapping[str, Param]] = {
         vector("wavelengths", 2, DFLT_RIPPLE_WAVELENGTHS, low=0, low_open=True),
         real("bloom", DFLT_RIPPLE_BLOOM, low=0, high=1),
     ),
+    # `regions` is data, `[(t, x, y, w, h), ...]` in seconds and fractions of the
+    # frame; `looks.region` checks its shape and builds the schedule.
+    "region": _params(
+        anything("regions"),
+        choice("mode", ("pixelate", "blur", "fill"), "pixelate"),
+        whole("cell", 18, low=1, high=1024),
+        real("sigma", 12.0, low=0, low_open=True),
+        real("pad", 0.0, low=0, high=1),
+        real("min_size", 0.0, low=0, high=1),
+        real("union_s", 0.0, low=0),
+        real("max_gap_s", 0.25, low=0, low_open=True),
+    ),
     "gate_weave": _params(
         whole("amplitude", DFLT_WEAVE_AMPLITUDE, low=0),
         vector("frequency", 2, DFLT_WEAVE_FREQUENCY, low=0),
