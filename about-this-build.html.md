@@ -2,18 +2,20 @@
 
 # About this build
 
-This documentation was built on **2026-12-05 19:04 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/ab1031d6a36b9afac1946180a721d1368eced3b3"><code>ab1031d</code></a> on branch <code>main</code>, for **looks 0.0.45** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:48 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/3aed04429d1eecc8bb83dfb74a68daef43efb869"><code>3aed044</code></a> on branch <code>main</code>, for **looks 0.0.46** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.46) is ahead of the latest release on PyPI (0.0.45): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/looks/commit/ab1031d6a36b9afac1946180a721d1368eced3b3"><code>ab1031d6a36b9afac1946180a721d1368eced3b3</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/looks/commit/3aed04429d1eecc8bb83dfb74a68daef43efb869"><code>3aed04429d1eecc8bb83dfb74a68daef43efb869</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.45</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.46</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/looks</code>                                                                                                        |
 
@@ -22,9 +24,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/looks</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/47557044297">47557044297</a>       |
+| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/47561345169">47561345169</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5cd6e7a9d16698f65e62718a402b33d9267a8002</code> (in the history of the built commit) |
+| Event commit | <code>e7efefff1467ca3da0781e0a087f0cb06d707c70</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +51,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/looks/0.0.45/">0.0.45</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/looks/0.0.45/">0.0.45</a>, older than the documented version (0.0.46).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout ab1031d6a36b9afac1946180a721d1368eced3b3
+git checkout 3aed04429d1eecc8bb83dfb74a68daef43efb869
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

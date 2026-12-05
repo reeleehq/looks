@@ -74,18 +74,18 @@ keeps the package honest would have nothing left to protect.
 
 ### Functions
 
-| [`escape_filter_value`](#looks.ffmpeg.escape_filter_value)(value)     | Escape a value for use as a filter option inside a filtergraph.          |
-|---------------------------------------------------------------------------------|--------------------------------------------------------------------------|
-| [`filter_string`](#looks.ffmpeg.filter_string)(name[, options]) | One filter, with its options escaped.                                    |
-| [`gated`](#looks.ffmpeg.gated)(fragment, at)            | Restrict a fragment to a span, using ffmpeg's own timeline support.      |
-| [`has_scale_matrix`](#looks.ffmpeg.has_scale_matrix)(color_space)  | Whether a declared colour space names a matrix `scale` knows.            |
-| [`is_rgb_domain`](#looks.ffmpeg.is_rgb_domain)(filters)         | Whether any of these ffmpeg filters only takes RGB.                      |
-| [`is_rgb_pix_fmt`](#looks.ffmpeg.is_rgb_pix_fmt)(pix_fmt)        | Whether a pixel format is RGB; an undeclared one reads as not.           |
-| [`is_yuv_domain`](#looks.ffmpeg.is_yuv_domain)(filters)         | Whether any of these ffmpeg filters only takes YUV.                      |
-| [`matrix_wrap`](#looks.ffmpeg.matrix_wrap)(clip)              | The `scale` that makes a YUV<->RGB conversion use the clip's own matrix. |
-| [`register_defaults`](#looks.ffmpeg.register_defaults)([registry])  | Register the built-in ffmpeg effects.                                    |
-| [`split_filters`](#looks.ffmpeg.split_filters)(fragment)        | A chain into its filters, splitting on UNESCAPED commas only.            |
-| [`vf`](#looks.ffmpeg.vf)(plan, \*[, gate])           | A whole plan as one `-vf` fragment: input-index-free, splice-ready.      |
+| [`escape_filter_value`](#looks.ffmpeg.escape_filter_value)(value)     | Escape a value for use as a filter option inside a filtergraph.               |
+|---------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| [`filter_string`](#looks.ffmpeg.filter_string)(name[, options]) | One filter, with its options escaped.                                         |
+| [`gated`](#looks.ffmpeg.gated)(fragment, at)            | Restrict a fragment to a span, using ffmpeg's own timeline support.           |
+| [`has_scale_matrix`](#looks.ffmpeg.has_scale_matrix)(color_space)  | Whether a declared colour space names a matrix `scale` knows.                 |
+| [`is_rgb_domain`](#looks.ffmpeg.is_rgb_domain)(filters)         | Whether any of these ffmpeg filters only takes RGB.                           |
+| [`is_rgb_pix_fmt`](#looks.ffmpeg.is_rgb_pix_fmt)(pix_fmt)        | Whether a pixel format is RGB; an undeclared one reads as not.                |
+| [`is_yuv_domain`](#looks.ffmpeg.is_yuv_domain)(filters)         | Whether any of these ffmpeg filters only takes YUV.                           |
+| [`matrix_wrap`](#looks.ffmpeg.matrix_wrap)(clip)              | The `scale` that makes a YUV<->RGB conversion use the clip's own matrix.      |
+| [`register_defaults`](#looks.ffmpeg.register_defaults)([registry])  | Register the built-in ffmpeg effects.                                         |
+| [`split_filters`](#looks.ffmpeg.split_filters)(fragment)        | A chain into its filters, splitting on the commas ffmpeg reads as separators. |
+| [`vf`](#looks.ffmpeg.vf)(plan, \*[, gate])           | A whole plan as one `-vf` fragment: input-index-free, splice-ready.           |
 
 ### Exceptions
 
@@ -427,14 +427,16 @@ Both ways to saturate are registered, and the LGPL one sorts first:
 
 ### looks.ffmpeg.split_filters(fragment)
 
-A chain into its filters, splitting on UNESCAPED commas only.
+A chain into its filters, splitting on the commas ffmpeg reads as separators.
 
-A comma inside a filter option is escaped — rule 21, and this package’s own
-[`escape_filter_value()`](#looks.ffmpeg.escape_filter_value) produces it routinely. Splitting on every comma
-cuts *inside* an expression: the shipped `gamma` effect compiles to
-`lutrgb=r=maxval*pow(val/maxval\,0.833333):...`, and the naive split
-turned that into an unparseable chain the moment it was gated —
-`pow(val/maxval\:enable='between(t,1,2)',0.83)`.
+A comma inside a filter option is escaped (rule 21; this package’s own
+[`escape_filter_value()`](#looks.ffmpeg.escape_filter_value) produces it routinely) or sits in a single-quoted
+run. Splitting on every comma cuts *inside* an expression: the shipped
+`gamma` effect compiles to `lutrgb=r=maxval*pow(val/maxval\,0.833333):...`,
+and the naive split turned that into an unparseable chain. This is
+[`looks.fflex.split_significant()`](looks.fflex.html.md#looks.fflex.split_significant) on `","`, so it reads a fragment with
+the same rules the escaper writes with, **both** of ffmpeg’s escape
+mechanisms: backslash and single-quoted run.
 
 ```pycon
 >>> split_filters("scale=2:2,crop=1:1")
@@ -449,12 +451,24 @@ An escaped comma stays inside its filter:
 True
 ```
 
+So does a quoted one, which a backslash-only splitter cut in two:
+
+```pycon
+>>> split_filters("crop=x='min(a,b)',hue=s=0")
+["crop=x='min(a,b)'", 'hue=s=0']
+```
+
 An escaped BACKSLASH does not escape the comma after it:
 
 ```pycon
 >>> split_filters("a=x\\\\,b=y") == ["a=x\\\\", "b=y"]
 True
 ```
+
+* **Raises:**
+  [**FilterSyntaxError**](looks.fflex.html.md#looks.fflex.FilterSyntaxError) – (a `ValueError`) when the fragment ends
+      inside a quote or on a dangling backslash: it is not a closed chain,
+      and would swallow whatever is spliced after it.
 
 ### looks.ffmpeg.vf(plan, , gate=True)
 
@@ -472,7 +486,8 @@ step, unlike rule 22: ffmpeg then makes both conversions with one guess,
 and an identity round trip measured 1/255.
 
 * **Raises:**
-  [**FfmpegBackendError**](#looks.ffmpeg.FfmpegBackendError) – If a step is not ffmpeg-backed, or is gated to a
+  [**FfmpegBackendError**](#looks.ffmpeg.FfmpegBackendError) – If a step’s filter fragment is not lexically closed
+      (an open quote or a dangling backslash), if a step is not ffmpeg-backed, or is gated to a
       span its filter cannot honour. The second is why
       [`timeline`](looks.spec.html.md#looks.spec.ImplRef.timeline) exists: `zoompan` and
       `elbg` carry no timeline support, so an `at` on them would be

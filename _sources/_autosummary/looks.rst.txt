@@ -167,6 +167,7 @@
    cli
    compile
    environment
+   fflex
    ffmpeg
    frame_dependency
    geometry

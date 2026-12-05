@@ -13,6 +13,7 @@
 - [looks.cli](_autosummary/looks.cli.html.md): The command line: thin adapters over the library, and no logic of its own.
 - [looks.compile](_autosummary/looks.compile.html.md): A Look plus a clip plus a binary, compiled into a plan — and re-checked.
 - [looks.environment](_autosummary/looks.environment.html.md): What the ffmpeg on &#42;this&#42; machine actually is, and what it can actually do.
+- [looks.fflex](_autosummary/looks.fflex.html.md): ffmpeg’s filtergraph text, read the way ffmpeg reads it: the parse beside the escape.
 - [looks.ffmpeg](_autosummary/looks.ffmpeg.html.md): The ffmpeg backend: filter strings, escaping, and the first effects.
 - [looks.frame_dependency](_autosummary/looks.frame_dependency.html.md): Can this effect flicker? Answered by measurement, not by judgement.
 - [looks.geometry](_autosummary/looks.geometry.html.md): Where a source frame lands inside a target frame. Pure arithmetic.
@@ -27,7 +28,7 @@
 - [looks.stages](_autosummary/looks.stages.html.md): The canonical stage order, and a check that warns when a Look departs from it.
 - [looks.transition](_autosummary/looks.transition.html.md): How one shot gives way to the next — the vocabulary, not the graph.
 - [For AI agents](ai-agents.html.md): &#96;looks&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-05 19:04 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-05 19:48 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
 
 ## Optional
 

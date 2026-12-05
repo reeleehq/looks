@@ -25,6 +25,7 @@ binary on your machine runs it fine — and `curves` / `colorlevels` /
 This namespace is **curated**: it carries the surface a caller uses, not
 everything the package defines. Reach into a submodule for the rest —
 [`looks.spec`](looks.spec.html.md#module-looks.spec), [`looks.environment`](looks.environment.html.md#module-looks.environment), [`looks.licence`](looks.licence.html.md#module-looks.licence),
+[`looks.fflex`](looks.fflex.html.md#module-looks.fflex) (the filtergraph parse, the inverse of the escape),
 [`looks.geometry`](looks.geometry.html.md#module-looks.geometry), [`looks.lut`](looks.lut.html.md#module-looks.lut), [`looks.measure`](#looks.measure),
 [`looks.frame_dependency`](looks.frame_dependency.html.md#module-looks.frame_dependency).
 
@@ -4217,7 +4218,8 @@ step, unlike rule 22: ffmpeg then makes both conversions with one guess,
 and an identity round trip measured 1/255.
 
 * **Raises:**
-  [**FfmpegBackendError**](#looks.FfmpegBackendError) – If a step is not ffmpeg-backed, or is gated to a
+  [**FfmpegBackendError**](#looks.FfmpegBackendError) – If a step’s filter fragment is not lexically closed
+      (an open quote or a dangling backslash), if a step is not ffmpeg-backed, or is gated to a
       span its filter cannot honour. The second is why
       [`timeline`](looks.spec.html.md#looks.spec.ImplRef.timeline) exists: `zoompan` and
       `elbg` carry no timeline support, so an `at` on them would be
@@ -4312,6 +4314,7 @@ A path whose window size varies, compiled to `zoompan`.
 | [`cli`](looks.cli.html.md#module-looks.cli)                           | The command line: thin adapters over the library, and no logic of its own.            |
 | [`compile`](looks.compile.html.md#module-looks.compile)                   | A Look plus a clip plus a binary, compiled into a plan — and re-checked.              |
 | [`environment`](looks.environment.html.md#module-looks.environment)           | What the ffmpeg on *this* machine actually is, and what it can actually do.           |
+| [`fflex`](looks.fflex.html.md#module-looks.fflex)                       | ffmpeg's filtergraph text, read the way ffmpeg reads it: the parse beside the escape. |
 | [`ffmpeg`](looks.ffmpeg.html.md#module-looks.ffmpeg)                     | The ffmpeg backend: filter strings, escaping, and the first effects.                  |
 | [`frame_dependency`](looks.frame_dependency.html.md#module-looks.frame_dependency) | Can this effect flicker? Answered by measurement, not by judgement.                   |
 | [`geometry`](looks.geometry.html.md#module-looks.geometry)                 | Where a source frame lands inside a target frame.                                     |

@@ -89,6 +89,7 @@
 <li class="toctree-l3"><a class="reference internal" href="looks.cli.html">looks.cli</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.compile.html">looks.compile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.environment.html">looks.environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="looks.fflex.html">looks.fflex</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.ffmpeg.html">looks.ffmpeg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.frame_dependency.html">looks.frame_dependency</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.geometry.html">looks.geometry</a></li>
@@ -151,6 +152,7 @@ binary on your machine runs it fine — and <code class="docutils literal notran
 <p>This namespace is <strong>curated</strong>: it carries the surface a caller uses, not
 everything the package defines. Reach into a submodule for the rest —
 <a class="reference internal" href="looks.spec.html#module-looks.spec" title="looks.spec"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.spec</span></code></a>, <a class="reference internal" href="looks.environment.html#module-looks.environment" title="looks.environment"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.environment</span></code></a>, <a class="reference internal" href="looks.licence.html#module-looks.licence" title="looks.licence"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.licence</span></code></a>,
+<a class="reference internal" href="looks.fflex.html#module-looks.fflex" title="looks.fflex"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.fflex</span></code></a> (the filtergraph parse, the inverse of the escape),
 <a class="reference internal" href="looks.geometry.html#module-looks.geometry" title="looks.geometry"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.geometry</span></code></a>, <a class="reference internal" href="looks.lut.html#module-looks.lut" title="looks.lut"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.lut</span></code></a>, <a class="reference internal" href="#looks.measure" title="looks.measure"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.measure</span></code></a>,
 <a class="reference internal" href="looks.frame_dependency.html#module-looks.frame_dependency" title="looks.frame_dependency"><code class="xref py py-mod docutils literal notranslate"><span class="pre">looks.frame_dependency</span></code></a>.</p>
 <p>One rename happens at this boundary and nowhere else: <code class="docutils literal notranslate"><span class="pre">frame_dependency</span></code>’s
@@ -4880,7 +4882,8 @@ step, unlike rule 22: ffmpeg then makes both conversions with one guess,
 and an identity round trip measured 1/255.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#looks.FfmpegBackendError" title="looks.FfmpegBackendError"><strong>FfmpegBackendError</strong></a> – If a step is not ffmpeg-backed, or is gated to a
+<dd class="field-odd"><p><a class="reference internal" href="#looks.FfmpegBackendError" title="looks.FfmpegBackendError"><strong>FfmpegBackendError</strong></a> – If a step’s filter fragment is not lexically closed
+    (an open quote or a dangling backslash), if a step is not ffmpeg-backed, or is gated to a
     span its filter cannot honour. The second is why
     <a class="reference internal" href="looks.spec.html#looks.spec.ImplRef.timeline" title="looks.spec.ImplRef.timeline"><code class="xref py py-attr docutils literal notranslate"><span class="pre">timeline</span></code></a> exists: <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> and
     <code class="docutils literal notranslate"><span class="pre">elbg</span></code> carry no timeline support, so an <code class="docutils literal notranslate"><span class="pre">at</span></code> on them would be
@@ -5000,43 +5003,46 @@ count check — the obvious check — passes in both cases.</p></li>
 <tr class="row-odd"><td><p><a class="reference internal" href="looks.environment.html#module-looks.environment" title="looks.environment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">environment</span></code></a></p></td>
 <td><p>What the ffmpeg on <em>this</em> machine actually is, and what it can actually do.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.ffmpeg.html#module-looks.ffmpeg" title="looks.ffmpeg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ffmpeg</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.fflex.html#module-looks.fflex" title="looks.fflex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fflex</span></code></a></p></td>
+<td><p>ffmpeg's filtergraph text, read the way ffmpeg reads it: the parse beside the escape.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.ffmpeg.html#module-looks.ffmpeg" title="looks.ffmpeg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ffmpeg</span></code></a></p></td>
 <td><p>The ffmpeg backend: filter strings, escaping, and the first effects.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="looks.frame_dependency.html#module-looks.frame_dependency" title="looks.frame_dependency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_dependency</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.frame_dependency.html#module-looks.frame_dependency" title="looks.frame_dependency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_dependency</span></code></a></p></td>
 <td><p>Can this effect flicker? Answered by measurement, not by judgement.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.geometry.html#module-looks.geometry" title="looks.geometry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geometry</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.geometry.html#module-looks.geometry" title="looks.geometry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geometry</span></code></a></p></td>
 <td><p>Where a source frame lands inside a target frame.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="looks.licence.html#module-looks.licence" title="looks.licence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licence</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.licence.html#module-looks.licence" title="looks.licence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licence</span></code></a></p></td>
 <td><p>What an implementation costs you in obligations, and when to refuse it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.lut.html#module-looks.lut" title="looks.lut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lut</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.lut.html#module-looks.lut" title="looks.lut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lut</span></code></a></p></td>
 <td><p>Gradient-map 3D LUTs: a colour ramp in, an Iridas <code class="docutils literal notranslate"><span class="pre">.cube</span></code> out.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="looks.motion.html#module-looks.motion" title="looks.motion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motion</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.motion.html#module-looks.motion" title="looks.motion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">motion</span></code></a></p></td>
 <td><p>A camera path, compiled to an ffmpeg fragment — the compile half of RULE G.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.params.html#module-looks.params" title="looks.params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">params</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.params.html#module-looks.params" title="looks.params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">params</span></code></a></p></td>
 <td><p>One parameter schema per effect: names, types, defaults and bounds, once.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="looks.pipe.html#module-looks.pipe" title="looks.pipe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pipe</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.pipe.html#module-looks.pipe" title="looks.pipe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pipe</span></code></a></p></td>
 <td><p>A plan that mixes backends, as a pipe — emitted as data, never spawned.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.region.html#module-looks.region" title="looks.region"><code class="xref py py-obj docutils literal notranslate"><span class="pre">region</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.region.html#module-looks.region" title="looks.region"><code class="xref py py-obj docutils literal notranslate"><span class="pre">region</span></code></a></p></td>
 <td><p>A tracked region, compiled to a per-frame condition: the data half of <code class="docutils literal notranslate"><span class="pre">region</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="looks.registry.html#module-looks.registry" title="looks.registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">registry</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.registry.html#module-looks.registry" title="looks.registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">registry</span></code></a></p></td>
 <td><p>Which implementations exist, and how to reach the code behind a plan.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.spec.html#module-looks.spec" title="looks.spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.spec.html#module-looks.spec" title="looks.spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec</span></code></a></p></td>
 <td><p>What a stylization <em>is</em>, before anything runs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="looks.stages.html#module-looks.stages" title="looks.stages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stages</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="looks.stages.html#module-looks.stages" title="looks.stages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stages</span></code></a></p></td>
 <td><p>The canonical stage order, and a check that warns when a Look departs from it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="looks.transition.html#module-looks.transition" title="looks.transition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="looks.transition.html#module-looks.transition" title="looks.transition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition</span></code></a></p></td>
 <td><p>How one shot gives way to the next — the vocabulary, not the graph.</p></td>
 </tr>
 </tbody>
@@ -5378,7 +5384,7 @@ count check — the obvious check — passes in both cases.</p></li>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=dcb4eb81"></script>
+<script src="../_static/documentation_options.js?v=eb4c61eb"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

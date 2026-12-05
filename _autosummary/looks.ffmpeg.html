@@ -36,7 +36,7 @@
 <link href="../search.html" rel="search" title="Search"/>
 <link href="../genindex.html" rel="index" title="Index"/>
 <link href="looks.frame_dependency.html" rel="next" title="looks.frame_dependency"/>
-<link href="looks.environment.html" rel="prev" title="looks.environment"/>
+<link href="looks.fflex.html" rel="prev" title="looks.fflex"/>
 </head>
 <body :class="{ 'overflow-hidden': showSidebar }" class="min-h-screen font-sans antialiased bg-background text-foreground" x-data="{ showSidebar: false, showScrollTop: false }">
 <div @click.self="showSidebar = false" class="fixed inset-0 z-50 overflow-hidden bg-background/80 backdrop-blur-sm md:hidden" x-cloak="" x-show="showSidebar"></div><div class="relative flex flex-col min-h-screen" id="page"><a class="absolute top-0 left-0 z-[100] block bg-background p-4 text-xl transition -translate-x-full opacity-0 focus:translate-x-0 focus:opacity-100" href="#content">
@@ -89,6 +89,7 @@
 <li class="toctree-l3"><a class="reference internal" href="looks.cli.html">looks.cli</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.compile.html">looks.compile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.environment.html">looks.environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="looks.fflex.html">looks.fflex</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">looks.ffmpeg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.frame_dependency.html">looks.frame_dependency</a></li>
 <li class="toctree-l3"><a class="reference internal" href="looks.geometry.html">looks.geometry</a></li>
@@ -270,7 +271,7 @@ keeps the package honest would have nothing left to protect.</p>
 <td><p>Register the built-in ffmpeg effects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.split_filters" title="looks.ffmpeg.split_filters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_filters</span></code></a>(fragment)</p></td>
-<td><p>A chain into its filters, splitting on UNESCAPED commas only.</p></td>
+<td><p>A chain into its filters, splitting on the commas ffmpeg reads as separators.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.vf" title="looks.ffmpeg.vf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vf</span></code></a>(plan, *[, gate])</p></td>
 <td><p>A whole plan as one <code class="docutils literal notranslate"><span class="pre">-vf</span></code> fragment: input-index-free, splice-ready.</p></td>
@@ -653,13 +654,15 @@ independent set — the module-level default is the one
 <dl class="py function">
 <dt class="sig sig-object py" id="looks.ffmpeg.split_filters">
 <span class="sig-prename descclassname"><span class="pre">looks.ffmpeg.</span></span><span class="sig-name descname"><span class="pre">split_filters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/ffmpeg.html#split_filters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.ffmpeg.split_filters" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.ffmpeg.split_filters'">¶</a></dt>
-<dd><p>A chain into its filters, splitting on UNESCAPED commas only.</p>
-<p>A comma inside a filter option is escaped — rule 21, and this package’s own
-<a class="reference internal" href="#looks.ffmpeg.escape_filter_value" title="looks.ffmpeg.escape_filter_value"><code class="xref py py-func docutils literal notranslate"><span class="pre">escape_filter_value()</span></code></a> produces it routinely. Splitting on every comma
-cuts <em>inside</em> an expression: the shipped <code class="docutils literal notranslate"><span class="pre">gamma</span></code> effect compiles to
-<code class="docutils literal notranslate"><span class="pre">lutrgb=r=maxval*pow(val/maxval\,0.833333):...</span></code>, and the naive split
-turned that into an unparseable chain the moment it was gated —
-<code class="docutils literal notranslate"><span class="pre">pow(val/maxval\:enable='between(t,1,2)',0.83)</span></code>.</p>
+<dd><p>A chain into its filters, splitting on the commas ffmpeg reads as separators.</p>
+<p>A comma inside a filter option is escaped (rule 21; this package’s own
+<a class="reference internal" href="#looks.ffmpeg.escape_filter_value" title="looks.ffmpeg.escape_filter_value"><code class="xref py py-func docutils literal notranslate"><span class="pre">escape_filter_value()</span></code></a> produces it routinely) or sits in a single-quoted
+run. Splitting on every comma cuts <em>inside</em> an expression: the shipped
+<code class="docutils literal notranslate"><span class="pre">gamma</span></code> effect compiles to <code class="docutils literal notranslate"><span class="pre">lutrgb=r=maxval*pow(val/maxval\,0.833333):...</span></code>,
+and the naive split turned that into an unparseable chain. This is
+<a class="reference internal" href="looks.fflex.html#looks.fflex.split_significant" title="looks.fflex.split_significant"><code class="xref py py-func docutils literal notranslate"><span class="pre">looks.fflex.split_significant()</span></code></a> on <code class="docutils literal notranslate"><span class="pre">","</span></code>, so it reads a fragment with
+the same rules the escaper writes with, <strong>both</strong> of ffmpeg’s escape
+mechanisms: backslash and single-quoted run.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">split_filters</span><span class="p">(</span><span class="s2">"scale=2:2,crop=1:1"</span><span class="p">)</span>
 </span><span id="line-2"><span class="go">['scale=2:2', 'crop=1:1']</span>
 </span></code></pre></div>
@@ -670,11 +673,23 @@ turned that into an unparseable chain the moment it was gated —
 </span><span id="line-3"><span class="go">True</span>
 </span></code></pre></div>
 </div>
+<p>So does a quoted one, which a backslash-only splitter cut in two:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">split_filters</span><span class="p">(</span><span class="s2">"crop=x='min(a,b)',hue=s=0"</span><span class="p">)</span>
+</span><span id="line-2"><span class="go">["crop=x='min(a,b)'", 'hue=s=0']</span>
+</span></code></pre></div>
+</div>
 <p>An escaped BACKSLASH does not escape the comma after it:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">split_filters</span><span class="p">(</span><span class="s2">"a=x</span><span class="se">\\\\</span><span class="s2">,b=y"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"a=x</span><span class="se">\\\\</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"b=y"</span><span class="p">]</span>
 </span><span id="line-2"><span class="go">True</span>
 </span></code></pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="looks.fflex.html#looks.fflex.FilterSyntaxError" title="looks.fflex.FilterSyntaxError"><strong>FilterSyntaxError</strong></a> – (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>) when the fragment ends
+    inside a quote or on a dangling backslash: it is not a closed chain,
+    and would swallow whatever is spliced after it.</p>
+</dd>
+</dl>
 </dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="looks.ffmpeg.vf">
@@ -691,7 +706,8 @@ step, unlike rule 22: ffmpeg then makes both conversions with one guess,
 and an identity round trip measured 1/255.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#looks.ffmpeg.FfmpegBackendError" title="looks.ffmpeg.FfmpegBackendError"><strong>FfmpegBackendError</strong></a> – If a step is not ffmpeg-backed, or is gated to a
+<dd class="field-odd"><p><a class="reference internal" href="#looks.ffmpeg.FfmpegBackendError" title="looks.ffmpeg.FfmpegBackendError"><strong>FfmpegBackendError</strong></a> – If a step’s filter fragment is not lexically closed
+    (an open quote or a dangling backslash), if a step is not ffmpeg-backed, or is gated to a
     span its filter cannot honour. The second is why
     <a class="reference internal" href="looks.spec.html#looks.spec.ImplRef.timeline" title="looks.spec.ImplRef.timeline"><code class="xref py py-attr docutils literal notranslate"><span class="pre">timeline</span></code></a> exists: <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> and
     <code class="docutils literal notranslate"><span class="pre">elbg</span></code> carry no timeline support, so an <code class="docutils literal notranslate"><span class="pre">at</span></code> on them would be
@@ -753,7 +769,7 @@ and an identity round trip measured 1/255.</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=dcb4eb81"></script>
+<script src="../_static/documentation_options.js?v=eb4c61eb"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
