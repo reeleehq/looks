@@ -51,6 +51,7 @@ import math
 import re
 from typing import Any, Mapping, Optional, Sequence
 
+from looks.fflex import split_significant
 from looks.geometry import Size, ffmpeg_chain, placement, social_size
 from looks.licence import Terms, terms_for
 from looks.params import (
@@ -163,14 +164,16 @@ def gated(fragment: str, at: Optional[Span]) -> str:
 
 
 def split_filters(fragment):
-    r"""A chain into its filters, splitting on UNESCAPED commas only.
+    r"""A chain into its filters, splitting on the commas ffmpeg reads as separators.
 
-    A comma inside a filter option is escaped — rule 21, and this package's own
-    :func:`escape_filter_value` produces it routinely. Splitting on every comma
-    cuts *inside* an expression: the shipped ``gamma`` effect compiles to
-    ``lutrgb=r=maxval*pow(val/maxval\,0.833333):...``, and the naive split
-    turned that into an unparseable chain the moment it was gated —
-    ``pow(val/maxval\:enable='between(t,1,2)',0.83)``.
+    A comma inside a filter option is escaped (rule 21; this package's own
+    :func:`escape_filter_value` produces it routinely) or sits in a single-quoted
+    run. Splitting on every comma cuts *inside* an expression: the shipped
+    ``gamma`` effect compiles to ``lutrgb=r=maxval*pow(val/maxval\,0.833333):...``,
+    and the naive split turned that into an unparseable chain. This is
+    :func:`looks.fflex.split_significant` on ``","``, so it reads a fragment with
+    the same rules the escaper writes with, **both** of ffmpeg's escape
+    mechanisms: backslash and single-quoted run.
 
     >>> split_filters("scale=2:2,crop=1:1")
     ['scale=2:2', 'crop=1:1']
@@ -181,21 +184,22 @@ def split_filters(fragment):
     ...     r"lutrgb=r=pow(val\,2)", "gblur=sigma=1"]
     True
 
+    So does a quoted one, which a backslash-only splitter cut in two:
+
+    >>> split_filters("crop=x='min(a,b)',hue=s=0")
+    ["crop=x='min(a,b)'", 'hue=s=0']
+
     An escaped BACKSLASH does not escape the comma after it:
 
     >>> split_filters("a=x\\\\,b=y") == ["a=x\\\\", "b=y"]
     True
+
+    Raises:
+        looks.fflex.FilterSyntaxError: (a ``ValueError``) when the fragment ends
+            inside a quote or on a dangling backslash: it is not a closed chain,
+            and would swallow whatever is spliced after it.
     """
-    parts, current, backslashes = [], [], 0
-    for char in fragment:
-        if char == "," and backslashes % 2 == 0:
-            parts.append("".join(current))
-            current, backslashes = [], 0
-            continue
-        backslashes = backslashes + 1 if char == "\\" else 0
-        current.append(char)
-    parts.append("".join(current))
-    return parts
+    return split_significant(fragment, ",")
 
 
 def _num(value: float) -> str:

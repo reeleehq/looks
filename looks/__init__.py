@@ -21,7 +21,7 @@ binary on your machine runs it fine — and ``curves`` / ``colorlevels`` /
 This namespace is **curated**: it carries the surface a caller uses, not
 everything the package defines. Reach into a submodule for the rest —
 :mod:`looks.spec`, :mod:`looks.environment`, :mod:`looks.licence`,
-:mod:`looks.geometry`, :mod:`looks.lut`, :mod:`looks.measure`,
+:mod:`looks.fflex` (the filtergraph parse, the inverse of the escape), :mod:`looks.geometry`, :mod:`looks.lut`, :mod:`looks.measure`,
 :mod:`looks.frame_dependency`.
 
 One rename happens at this boundary and nowhere else: ``frame_dependency``'s
