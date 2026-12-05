@@ -310,8 +310,7 @@ def options(
     Returns ``(options, overflow)``. ``overflow`` is one ``(value, after_named)``
     per positional argument that found no slot — **reported rather than dropped**,
     which is the half the first pass got wrong. ``positional`` may stop at the slots
-    a caller classifies, so a bare argument past
-    the end is not a triviality: ``pad``'s ``aspect`` is its seventh slot, and
+    a caller classifies, so a bare argument past the end is not a triviality: ``pad``'s ``aspect`` is its seventh slot, and
     ``pad=1920:1080:0:0:black:init:1/30`` reaches it without naming it. Silently
     dropping slot 7 is what let that fragment through.
 

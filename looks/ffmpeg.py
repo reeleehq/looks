@@ -51,7 +51,7 @@ import math
 import re
 from typing import Any, Mapping, Optional, Sequence
 
-from looks.fflex import split_significant
+from looks.fflex import FilterSyntaxError, significant, split_significant
 from looks.geometry import Size, ffmpeg_chain, placement, social_size
 from looks.licence import Terms, terms_for
 from looks.params import (
@@ -222,7 +222,8 @@ def vf(plan: LookPlan, *, gate: bool = True) -> str:
     and an identity round trip measured 1/255.
 
     Raises:
-        FfmpegBackendError: If a step is not ffmpeg-backed, or is gated to a
+        FfmpegBackendError: If a step's filter fragment is not lexically closed
+            (an open quote or a dangling backslash), if a step is not ffmpeg-backed, or is gated to a
             span its filter cannot honour. The second is why
             :attr:`~looks.spec.ImplRef.timeline` exists: ``zoompan`` and
             ``elbg`` carry no timeline support, so an ``at`` on them would be
@@ -253,6 +254,22 @@ def vf(plan: LookPlan, *, gate: bool = True) -> str:
             raise FfmpegBackendError(
                 f"step {index} ({step.effect!r}) has no 'filter' in its payload"
             )
+        try:
+            # The closed-chain guarantee: an open quote or a dangling backslash
+            # would swallow whatever is spliced after this fragment.
+            for _ in significant(fragment):
+                pass
+        except FilterSyntaxError as exc:
+            raise FfmpegBackendError(
+                f"step {index} ({step.effect!r}) has a filter fragment that is "
+                "not closed: it ends "
+                + (
+                    "inside a single-quoted run"
+                    if exc.char == "'"
+                    else "on a dangling backslash"
+                )
+                + f", so it would swallow what is spliced after it ({fragment!r})."
+            ) from None
         if step.at is not None and gate:
             if not step.impl.timeline:
                 raise FfmpegBackendError(

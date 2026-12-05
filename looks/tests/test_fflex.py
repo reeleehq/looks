@@ -29,6 +29,12 @@ VALUES = [
     "mix ,:'[]; \\ end",
     "",
     "/tmp/with space/a,b:c.cube",
+    "trailing\\",
+    "'",
+    "\\'",
+    "line\nbreak",
+    "caf\u00e9 \u2603",
+    "  padded  ",
 ]
 
 
@@ -109,3 +115,32 @@ def test_first_unescaped_sees_only_syntax():
 
 def test_split_significant_is_the_one_splitter_for_both_levels():
     assert split_significant("w='min(iw,2)':h=100", ":") == ["w='min(iw,2)'", "h=100"]
+
+
+def test_a_quoted_comma_survives_gating():
+    """The regression: the old splitter cut inside a quoted expression."""
+    from looks.ffmpeg import gated
+    from looks.spec import Span
+
+    out = gated("lutyuv=y='clip(val+80,0,255)'", Span(1.0, 2.0))
+    assert out == "lutyuv=y='clip(val+80,0,255)':enable='between(t,1,2)'"
+
+
+def test_an_unclosed_fragment_is_refused_by_vf_with_a_message_not_a_character():
+    import dataclasses
+
+    from looks import probe
+    from looks.compile import compile_look
+    from looks.ffmpeg import FfmpegBackendError, vf
+    from looks.spec import ClipSpec, Effect, Look
+
+    clip = ClipSpec(width=320, height=240, fps=10, color_space="bt709")
+    plan = compile_look(
+        Look(steps=(Effect(name="blur", params={"sigma": 2}),)),
+        clip=clip,
+        env=probe(),
+    )
+    for bad in ("hue='open", "hue=s=0\\"):
+        step = dataclasses.replace(plan.steps[0], payload={"filter": bad})
+        with pytest.raises(FfmpegBackendError, match="not closed"):
+            vf(dataclasses.replace(plan, steps=(step,)))
