@@ -8,15 +8,19 @@ looks.licence
 
    .. autosummary::
    
-      SPDX_LICENSE_LIST_VERSION
       STALE_AFTER_DAYS
       LEDGER_PATH
       LEDGER_SCHEMA
       SEE_DISCLAIMER
       RESTRICTED_FIELDS
       STRONG_COPYLEFT
+      LICENCE_VOCABULARY_PATH
+      SPDX_LICENSE_LIST_VERSION
       REACH_BY_SPDX
       EXCLUDED_SPDX
+      SPDX_IDS
+      LICENSE_REF
+      UNKNOWN_LICENCE
       DFLT_LADDER
       DFLT_MAX_TIER
       DFLT_POLICY
@@ -30,6 +34,8 @@ looks.licence
    .. autosummary::
    
       reach_of
+      is_valid_licence
+      validate_licence
       project_onto_ladder
       classify
       assess

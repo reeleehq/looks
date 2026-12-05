@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-30T23:34:50Z",
+  "built_at": "2026-12-05T19:04:32Z",
   "package": {
     "name": "looks",
-    "version": "0.0.44",
+    "version": "0.0.45",
     "display_name": "looks",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "b3020f11b38bfcb1fdf671c5357bac508ab8ddd0",
-    "short_commit": "b3020f1",
+    "commit": "ab1031d6a36b9afac1946180a721d1368eced3b3",
+    "short_commit": "ab1031d",
     "branch": "main",
     "tags": [
-      "0.0.44"
+      "0.0.45"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/looks",
-    "commit_url": "https://github.com/reeleehq/looks/commit/b3020f11b38bfcb1fdf671c5357bac508ab8ddd0",
+    "commit_url": "https://github.com/reeleehq/looks/commit/ab1031d6a36b9afac1946180a721d1368eced3b3",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/looks",
-    "sha": "1e253fedec0a5406d9abf0c8be26c9476cdf4ab4",
+    "sha": "5cd6e7a9d16698f65e62718a402b33d9267a8002",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "46537209640",
-    "run_url": "https://github.com/reeleehq/looks/actions/runs/46537209640",
+    "run_id": "47557044297",
+    "run_url": "https://github.com/reeleehq/looks/actions/runs/47557044297",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -58,15 +58,15 @@
   },
   "site": {
     "modules_documented": 19,
-    "objects_documented": 698
+    "objects_documented": 704
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.44",
+    "latest": "0.0.45",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/looks && cd looks\ngit checkout b3020f11b38bfcb1fdf671c5357bac508ab8ddd0\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/looks && cd looks\ngit checkout ab1031d6a36b9afac1946180a721d1368eced3b3\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

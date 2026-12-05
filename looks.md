@@ -1,4 +1,4 @@
-> built 2026-11-30 23:34 UTC from b3020f1 (main) · looks 0.0.44. Details: build_info.json
+> built 2026-12-05 19:04 UTC from ab1031d (main) · looks 0.0.45. Details: build_info.json
 
 # index.html.md
 
@@ -7309,37 +7309,43 @@ does this binary carry\* (`probe` -> `FfmpegEnv.licence`, from `ffmpeg
 
 ### Module Attributes
 
-| [`SPDX_LICENSE_LIST_VERSION`](_autosummary/looks.licence.html.md#looks.licence.SPDX_LICENSE_LIST_VERSION)   | The SPDX License List release [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX) is written against.                                                                                           |
-|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`STALE_AFTER_DAYS`](_autosummary/looks.licence.html.md#looks.licence.STALE_AFTER_DAYS)            | Days after which a ledger row's evidence is *reported* stale.                                                                                                                                              |
-| [`LEDGER_PATH`](_autosummary/looks.licence.html.md#looks.licence.LEDGER_PATH)                 | The evidence ledger, one row per `(provider, realisation, component)`.                                                                                                                                     |
-| [`LEDGER_SCHEMA`](_autosummary/looks.licence.html.md#looks.licence.LEDGER_SCHEMA)               | Its schema tag.                                                                                                                                                                                            |
-| [`SEE_DISCLAIMER`](_autosummary/looks.licence.html.md#looks.licence.SEE_DISCLAIMER)              | The one-line pointer a refusal carries.                                                                                                                                                                    |
-| [`RESTRICTED_FIELDS`](_autosummary/looks.licence.html.md#looks.licence.RESTRICTED_FIELDS)           | The field-of-use values that are a restriction rather than an absence of one.                                                                                                                              |
-| [`STRONG_COPYLEFT`](_autosummary/looks.licence.html.md#looks.licence.STRONG_COPYLEFT)             | The reaches that put an in-process implementation in the forbidden region.                                                                                                                                 |
-| [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX)               | SPDX identifier -> copyleft [`Reach`](_autosummary/looks.licence.html.md#looks.licence.Reach).                                                                                                                        |
-| [`EXCLUDED_SPDX`](_autosummary/looks.licence.html.md#looks.licence.EXCLUDED_SPDX)               | Identifiers left out of [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX) on purpose, with the reason.                                                                                        |
-| [`DFLT_LADDER`](_autosummary/looks.licence.html.md#looks.licence.DFLT_LADDER)                 | The shipped ladder, lowest rung first — a **default on** [`Policy`](_autosummary/looks.licence.html.md#looks.licence.Policy), not a constant of the domain.                                                            |
-| [`DFLT_MAX_TIER`](_autosummary/looks.licence.html.md#looks.licence.DFLT_MAX_TIER)               | "Shelling out to a copyleft binary is fine", stated precisely.                                                                                                                                             |
-| [`DFLT_POLICY`](_autosummary/looks.licence.html.md#looks.licence.DFLT_POLICY)                 | shell out to a copyleft binary freely, convey nothing, and accept no field-of-use restriction.                                                                                                             |
-| [`SPDX_BY_FFMPEG_LICENCE`](_autosummary/looks.licence.html.md#looks.licence.SPDX_BY_FFMPEG_LICENCE)      | What `ffmpeg -L` reports, as an SPDX identifier.                                                                                                                                                           |
-| [`NONFREE_PROHIBITION`](_autosummary/looks.licence.html.md#looks.licence.NONFREE_PROHIBITION)         | The nonfree refusal, recorded as a prohibition so it is checked **before** any ceiling comparison and cannot be folded into UNKNOWN — whose remedy text is "supply evidence", which is exactly wrong here. |
-| [`KNOWN_COMPONENTS`](_autosummary/looks.licence.html.md#looks.licence.KNOWN_COMPONENTS)            | The component vocabulary the ledger is validated against.                                                                                                                                                  |
-| [`KNOWN_REALISATION_PREFIXES`](_autosummary/looks.licence.html.md#looks.licence.KNOWN_REALISATION_PREFIXES)  | How a row may say where the thing came from.                                                                                                                                                               |
+| [`STALE_AFTER_DAYS`](_autosummary/looks.licence.html.md#looks.licence.STALE_AFTER_DAYS)           | Days after which a ledger row's evidence is *reported* stale.                                                                                                                                              |
+|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`LEDGER_PATH`](_autosummary/looks.licence.html.md#looks.licence.LEDGER_PATH)                | The evidence ledger, one row per `(provider, realisation, component)`.                                                                                                                                     |
+| [`LEDGER_SCHEMA`](_autosummary/looks.licence.html.md#looks.licence.LEDGER_SCHEMA)              | Its schema tag.                                                                                                                                                                                            |
+| [`SEE_DISCLAIMER`](_autosummary/looks.licence.html.md#looks.licence.SEE_DISCLAIMER)             | The one-line pointer a refusal carries.                                                                                                                                                                    |
+| [`RESTRICTED_FIELDS`](_autosummary/looks.licence.html.md#looks.licence.RESTRICTED_FIELDS)          | The field-of-use values that are a restriction rather than an absence of one.                                                                                                                              |
+| [`STRONG_COPYLEFT`](_autosummary/looks.licence.html.md#looks.licence.STRONG_COPYLEFT)            | The reaches that put an in-process implementation in the forbidden region.                                                                                                                                 |
+| [`LICENCE_VOCABULARY_PATH`](_autosummary/looks.licence.html.md#looks.licence.LICENCE_VOCABULARY_PATH)    | the SSOT for every SPDX name looks accepts, so a package that records licences (falaw's terms ledger) imports the names instead of keeping its own list.                                                   |
+| [`SPDX_LICENSE_LIST_VERSION`](_autosummary/looks.licence.html.md#looks.licence.SPDX_LICENSE_LIST_VERSION)  | The SPDX License List release [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX) is written against.                                                                                           |
+| [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX)              | SPDX identifier -> copyleft [`Reach`](_autosummary/looks.licence.html.md#looks.licence.Reach).                                                                                                                        |
+| [`EXCLUDED_SPDX`](_autosummary/looks.licence.html.md#looks.licence.EXCLUDED_SPDX)              | Identifiers left out of [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX) on purpose, with the reason.                                                                                        |
+| [`SPDX_IDS`](_autosummary/looks.licence.html.md#looks.licence.SPDX_IDS)                   | Every SPDX identifier the vocabulary accepts by name (with or without a reach).                                                                                                                            |
+| [`LICENSE_REF`](_autosummary/looks.licence.html.md#looks.licence.LICENSE_REF)                | any `LicenseRef-*` is a valid name.                                                                                                                                                                        |
+| [`UNKNOWN_LICENCE`](_autosummary/looks.licence.html.md#looks.licence.UNKNOWN_LICENCE)            | A ledger's spelling for "nobody has read the terms yet".                                                                                                                                                   |
+| [`DFLT_LADDER`](_autosummary/looks.licence.html.md#looks.licence.DFLT_LADDER)                | The shipped ladder, lowest rung first — a **default on** [`Policy`](_autosummary/looks.licence.html.md#looks.licence.Policy), not a constant of the domain.                                                            |
+| [`DFLT_MAX_TIER`](_autosummary/looks.licence.html.md#looks.licence.DFLT_MAX_TIER)              | "Shelling out to a copyleft binary is fine", stated precisely.                                                                                                                                             |
+| [`DFLT_POLICY`](_autosummary/looks.licence.html.md#looks.licence.DFLT_POLICY)                | shell out to a copyleft binary freely, convey nothing, and accept no field-of-use restriction.                                                                                                             |
+| [`SPDX_BY_FFMPEG_LICENCE`](_autosummary/looks.licence.html.md#looks.licence.SPDX_BY_FFMPEG_LICENCE)     | What `ffmpeg -L` reports, as an SPDX identifier.                                                                                                                                                           |
+| [`NONFREE_PROHIBITION`](_autosummary/looks.licence.html.md#looks.licence.NONFREE_PROHIBITION)        | The nonfree refusal, recorded as a prohibition so it is checked **before** any ceiling comparison and cannot be folded into UNKNOWN — whose remedy text is "supply evidence", which is exactly wrong here. |
+| [`KNOWN_COMPONENTS`](_autosummary/looks.licence.html.md#looks.licence.KNOWN_COMPONENTS)           | The component vocabulary the ledger is validated against.                                                                                                                                                  |
+| [`KNOWN_REALISATION_PREFIXES`](_autosummary/looks.licence.html.md#looks.licence.KNOWN_REALISATION_PREFIXES) | How a row may say where the thing came from.                                                                                                                                                               |
 
 ### Functions
 
-| [`reach_of`](_autosummary/looks.licence.html.md#looks.licence.reach_of)(spdx)                                | Map one SPDX identifier onto a [`Reach`](_autosummary/looks.licence.html.md#looks.licence.Reach).   |
-|------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| [`project_onto_ladder`](_autosummary/looks.licence.html.md#looks.licence.project_onto_ladder)(terms)                    | Project three axes onto a rung.                                                          |
-| [`classify`](_autosummary/looks.licence.html.md#looks.licence.classify)(terms, \*[, today])                  | Locate `terms` in the axis space.                                                        |
-| [`assess`](_autosummary/looks.licence.html.md#looks.licence.assess)(terms, \*[, order, today])             | Assess a provider made of several components: **the worst one wins.**                    |
-| [`check`](_autosummary/looks.licence.html.md#looks.licence.check)(assessment, policy, subject, \*[, ...]) | Raise unless `policy` admits `assessment`.                                               |
-| [`ffmpeg_terms`](_autosummary/looks.licence.html.md#looks.licence.ffmpeg_terms)(env, \*[, realisation, today])   | One probed ffmpeg binary, as [`Terms`](_autosummary/looks.licence.html.md#looks.licence.Terms).     |
-| [`assess_ffmpeg_chain`](_autosummary/looks.licence.html.md#looks.licence.assess_ffmpeg_chain)(filters, \*, env[, ...])  | The licence position of a filter chain on one probed binary.                             |
-| [`ledger`](_autosummary/looks.licence.html.md#looks.licence.ledger)()                                      | The evidence ledger: what was observed, about whom, and when.                            |
-| [`terms_for`](_autosummary/looks.licence.html.md#looks.licence.terms_for)(provider[, realisation, component]) | Every ledger row matching a provider, optionally narrowed.                               |
-| [`unverified_claims`](_autosummary/looks.licence.html.md#looks.licence.unverified_claims)()                           | What the research explicitly did **not** establish.                                      |
+| [`reach_of`](_autosummary/looks.licence.html.md#looks.licence.reach_of)(spdx)                                | Map one SPDX identifier onto a [`Reach`](_autosummary/looks.licence.html.md#looks.licence.Reach).                                  |
+|------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| [`is_valid_licence`](_autosummary/looks.licence.html.md#looks.licence.is_valid_licence)(expression, \*[, known])     | Whether *expression* is `unknown`, or names from *known* / `LicenseRef-*` joined by `AND` / `OR` (parentheses ignored). |
+| [`validate_licence`](_autosummary/looks.licence.html.md#looks.licence.validate_licence)(expression, \*[, known])     | *expression* itself, or `ValueError` saying how to spell it.                                                            |
+| [`project_onto_ladder`](_autosummary/looks.licence.html.md#looks.licence.project_onto_ladder)(terms)                    | Project three axes onto a rung.                                                                                         |
+| [`classify`](_autosummary/looks.licence.html.md#looks.licence.classify)(terms, \*[, today])                  | Locate `terms` in the axis space.                                                                                       |
+| [`assess`](_autosummary/looks.licence.html.md#looks.licence.assess)(terms, \*[, order, today])             | Assess a provider made of several components: **the worst one wins.**                                                   |
+| [`check`](_autosummary/looks.licence.html.md#looks.licence.check)(assessment, policy, subject, \*[, ...]) | Raise unless `policy` admits `assessment`.                                                                              |
+| [`ffmpeg_terms`](_autosummary/looks.licence.html.md#looks.licence.ffmpeg_terms)(env, \*[, realisation, today])   | One probed ffmpeg binary, as [`Terms`](_autosummary/looks.licence.html.md#looks.licence.Terms).                                    |
+| [`assess_ffmpeg_chain`](_autosummary/looks.licence.html.md#looks.licence.assess_ffmpeg_chain)(filters, \*, env[, ...])  | The licence position of a filter chain on one probed binary.                                                            |
+| [`ledger`](_autosummary/looks.licence.html.md#looks.licence.ledger)()                                      | The evidence ledger: what was observed, about whom, and when.                                                           |
+| [`terms_for`](_autosummary/looks.licence.html.md#looks.licence.terms_for)(provider[, realisation, component]) | Every ledger row matching a provider, optionally narrowed.                                                              |
+| [`unverified_claims`](_autosummary/looks.licence.html.md#looks.licence.unverified_claims)()                           | What the research explicitly did **not** establish.                                                                     |
 
 ### Classes
 
@@ -7440,7 +7446,7 @@ and accept no field-of-use restriction.
 * **Type:**
   The shipped ceiling
 
-### looks.licence.EXCLUDED_SPDX *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'BSD-4-Clause': 'the advertising clause is a real obligation, and the text is word-for-word BSD-3-Clause plus one paragraph — so it must be excluded explicitly or it gets waved through as BSD'}*
+### looks.licence.EXCLUDED_SPDX *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= mappingproxy({'BSD-4-Clause': 'the advertising clause is a real obligation, and the text is word-for-word BSD-3-Clause plus one paragraph, so it must be excluded explicitly or it gets waved through as BSD'})*
 
 Identifiers left out of [`REACH_BY_SPDX`](_autosummary/looks.licence.html.md#looks.licence.REACH_BY_SPDX) on purpose, with the reason.
 Recorded rather than merely omitted, because an absence looks identical to
@@ -7502,6 +7508,22 @@ The evidence ledger, one row per `(provider, realisation, component)`.
 ### looks.licence.LEDGER_SCHEMA *= 'looks.provider_terms/v1'*
 
 Its schema tag. An unrecognised tag is refused loudly.
+
+### looks.licence.LICENCE_VOCABULARY_PATH *= PosixPath('/home/runner/work/looks/looks/looks/data/licence_vocabulary.json')*
+
+the
+SSOT for every SPDX name looks accepts, so a package that records licences
+(falaw’s terms ledger) imports the names instead of keeping its own list.
+
+* **Type:**
+  The licence vocabulary, as data (`looks/data/licence_vocabulary.json`)
+
+### looks.licence.LICENSE_REF *= re.compile('LicenseRef-[A-Za-z0-9.\\\\-]+')*
+
+any `LicenseRef-*` is a valid name.
+
+* **Type:**
+  SPDX’s own convention for bespoke terms
 
 ### *exception* looks.licence.LicenceCeilingExceeded
 
@@ -7628,14 +7650,14 @@ Position on *this* policy’s ladder.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### looks.licence.REACH_BY_SPDX *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Reach](_autosummary/looks.licence.html.md#looks.licence.Reach)]* *= {'0BSD': Reach.NONE, 'AGPL-3.0-only': Reach.NETWORK, 'AGPL-3.0-or-later': Reach.NETWORK, 'Apache-2.0': Reach.NONE, 'BSD-2-Clause': Reach.NONE, 'BSD-3-Clause': Reach.NONE, 'BlueOak-1.0.0': Reach.NONE, 'CC0-1.0': Reach.NONE, 'CDDL-1.0': Reach.FILE, 'EPL-2.0': Reach.FILE, 'GPL-2.0-only': Reach.PROGRAM, 'GPL-2.0-or-later': Reach.PROGRAM, 'GPL-3.0-only': Reach.PROGRAM, 'GPL-3.0-or-later': Reach.PROGRAM, 'ISC': Reach.NONE, 'LGPL-2.1-only': Reach.LIBRARY, 'LGPL-2.1-or-later': Reach.LIBRARY, 'LGPL-3.0-only': Reach.LIBRARY, 'LGPL-3.0-or-later': Reach.LIBRARY, 'MIT': Reach.NONE, 'MIT-0': Reach.NONE, 'MPL-2.0': Reach.FILE, 'Python-2.0': Reach.NONE, 'SSPL-1.0': Reach.PROGRAM, 'Unlicense': Reach.NONE}*
+### looks.licence.REACH_BY_SPDX *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Reach](_autosummary/looks.licence.html.md#looks.licence.Reach)]* *= mappingproxy({'MIT': <Reach.NONE: 'none'>, 'MIT-0': <Reach.NONE: 'none'>, 'BSD-2-Clause': <Reach.NONE: 'none'>, 'BSD-3-Clause': <Reach.NONE: 'none'>, '0BSD': <Reach.NONE: 'none'>, 'ISC': <Reach.NONE: 'none'>, 'Apache-2.0': <Reach.NONE: 'none'>, 'CC0-1.0': <Reach.NONE: 'none'>, 'Unlicense': <Reach.NONE: 'none'>, 'BlueOak-1.0.0': <Reach.NONE: 'none'>, 'Python-2.0': <Reach.NONE: 'none'>, 'MPL-2.0': <Reach.FILE: 'file'>, 'EPL-2.0': <Reach.FILE: 'file'>, 'CDDL-1.0': <Reach.FILE: 'file'>, 'LGPL-2.1-only': <Reach.LIBRARY: 'library'>, 'LGPL-2.1-or-later': <Reach.LIBRARY: 'library'>, 'LGPL-3.0-only': <Reach.LIBRARY: 'library'>, 'LGPL-3.0-or-later': <Reach.LIBRARY: 'library'>, 'GPL-2.0-only': <Reach.PROGRAM: 'program'>, 'GPL-2.0-or-later': <Reach.PROGRAM: 'program'>, 'GPL-3.0-only': <Reach.PROGRAM: 'program'>, 'GPL-3.0-or-later': <Reach.PROGRAM: 'program'>, 'SSPL-1.0': <Reach.PROGRAM: 'program'>, 'AGPL-3.0-only': <Reach.NETWORK: 'network'>, 'AGPL-3.0-or-later': <Reach.NETWORK: 'network'>})*
 
 SPDX identifier -> copyleft [`Reach`](_autosummary/looks.licence.html.md#looks.licence.Reach). SPDX is the vocabulary; the axes
 are ours, because SPDX encodes none of them — it cannot say whether you
 linked or executed, whether you shipped or found, or whether the field of
 use is restricted. Anything unlisted is `Reach.UNKNOWN`, which
 refuses, in both directions. Widening this table is a dated decision, never
-a convenience.
+a convenience. Data: `looks/data/licence_vocabulary.json`.
 
 ### looks.licence.RESTRICTED_FIELDS *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[FieldOfUse](_autosummary/looks.licence.html.md#looks.licence.FieldOfUse)]* *= frozenset({FieldOfUse.NON_COMMERCIAL, FieldOfUse.NO_DERIVATIVES, FieldOfUse.RESEARCH_ONLY})*
 
@@ -7661,6 +7683,10 @@ What `ffmpeg -L` reports, as an SPDX identifier. “or-later” throughout,
 because FFmpeg’s own cascade says “version N, or (at your option) any later
 version”. `Licence.NONFREE` and `Licence.UNKNOWN` are absent on
 purpose: neither is a licence position, and each refuses differently.
+
+### looks.licence.SPDX_IDS *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'})*
+
+Every SPDX identifier the vocabulary accepts by name (with or without a reach).
 
 ### looks.licence.SPDX_LICENSE_LIST_VERSION *= '3.28.0'*
 
@@ -7766,6 +7792,10 @@ different one. Ranking goes through [`Policy.rank()`](_autosummary/looks.licence
 Rungs 3 and 4 are ordered by obligation-inclusion, unambiguously. Rungs 2
 and 3 are **not**: in-process LGPL and subprocess GPL impose different
 duties, not more and fewer.
+
+### looks.licence.UNKNOWN_LICENCE *= 'unknown'*
+
+A ledger’s spelling for “nobody has read the terms yet”.
 
 ### *class* looks.licence.Verdict(\*values)
 
@@ -8036,6 +8066,25 @@ A binary nobody probed is unknown, and unknown refuses:
 <Verdict.UNKNOWN: 'unknown'>
 ```
 
+### looks.licence.is_valid_licence(expression, , known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
+
+Whether *expression* is `unknown`, or names from *known* / `LicenseRef-*`
+joined by `AND` / `OR` (parentheses ignored).
+
+```pycon
+>>> is_valid_licence("Apache-2.0")
+True
+>>> is_valid_licence("MIT OR LicenseRef-vendor-terms")
+True
+>>> is_valid_licence("BSD-4-Clause")
+False
+>>> is_valid_licence("flux-1-dev-non-commercial-license")
+False
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
 ### looks.licence.ledger()
 
 The evidence ledger: what was observed, about whom, and when.
@@ -8205,6 +8254,13 @@ True
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
+
+### looks.licence.validate_licence(expression, , known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
+
+*expression* itself, or `ValueError` saying how to spell it.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 
 # _autosummary/looks.lut.html.md
@@ -11801,7 +11857,7 @@ frames...
 
 # About this build
 
-This documentation was built on **2026-11-30 23:34 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/b3020f11b38bfcb1fdf671c5357bac508ab8ddd0"><code>b3020f1</code></a> on branch <code>main</code>, for **looks 0.0.44** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:04 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/ab1031d6a36b9afac1946180a721d1368eced3b3"><code>ab1031d</code></a> on branch <code>main</code>, for **looks 0.0.45** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11810,9 +11866,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/looks/commit/b3020f11b38bfcb1fdf671c5357bac508ab8ddd0"><code>b3020f11b38bfcb1fdf671c5357bac508ab8ddd0</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/looks/commit/ab1031d6a36b9afac1946180a721d1368eced3b3"><code>ab1031d6a36b9afac1946180a721d1368eced3b3</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.44</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.45</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/looks</code>                                                                                                        |
 
@@ -11821,15 +11877,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/looks</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/46537209640">46537209640</a>       |
+| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/47557044297">47557044297</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>1e253fedec0a5406d9abf0c8be26c9476cdf4ab4</code> (in the history of the built commit) |
+| Event commit | <code>5cd6e7a9d16698f65e62718a402b33d9267a8002</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -11848,14 +11904,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/looks/0.0.44/">0.0.44</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/looks/0.0.45/">0.0.45</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout b3020f11b38bfcb1fdf671c5357bac508ab8ddd0
-pip install "epythet==0.2.25"
+git checkout ab1031d6a36b9afac1946180a721d1368eced3b3
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
