@@ -134,11 +134,14 @@ def test_an_unclosed_fragment_is_refused_by_vf_with_a_message_not_a_character():
     from looks.ffmpeg import FfmpegBackendError, vf
     from looks.spec import ClipSpec, Effect, Look
 
+    env = probe()
+    if not env.available:
+        pytest.skip("ffmpeg not usable (compiling a plan probes the binary)")
     clip = ClipSpec(width=320, height=240, fps=10, color_space="bt709")
     plan = compile_look(
         Look(steps=(Effect(name="blur", params={"sigma": 2}),)),
         clip=clip,
-        env=probe(),
+        env=env,
     )
     for bad in ("hue='open", "hue=s=0\\"):
         step = dataclasses.replace(plan.steps[0], payload={"filter": bad})
