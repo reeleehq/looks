@@ -249,9 +249,7 @@ class TestTheAxesAreFactsAndTheLadderIsPolicy:
 
     def test_the_projection_ignores_field_of_use(self):
         """Three axes go in. The fourth is not commensurable with them."""
-        unrestricted = _terms(
-            spdx="GPL-2.0-or-later", conveyance=Conveyance.CONVEYS
-        )
+        unrestricted = _terms(spdx="GPL-2.0-or-later", conveyance=Conveyance.CONVEYS)
         restricted = _terms(
             spdx="GPL-2.0-or-later",
             conveyance=Conveyance.CONVEYS,
@@ -308,7 +306,11 @@ class TestTheAxesAreFactsAndTheLadderIsPolicy:
         produced = set()
         for coupling in (Coupling.NONE, Coupling.IN_PROCESS, Coupling.SUBPROCESS):
             for spdx in ("MIT", "LGPL-2.1-only", "GPL-2.0-only"):
-                for conveyance in (Conveyance.NONE, Conveyance.FINDS, Conveyance.CONVEYS):
+                for conveyance in (
+                    Conveyance.NONE,
+                    Conveyance.FINDS,
+                    Conveyance.CONVEYS,
+                ):
                     tier = project_onto_ladder(
                         _terms(coupling=coupling, spdx=spdx, conveyance=conveyance)
                     )
@@ -319,19 +321,29 @@ class TestTheAxesAreFactsAndTheLadderIsPolicy:
     def test_the_ladder_table_matches_the_decided_one(self):
         """Section 5.3, row by row. The projection is the decision."""
         cases = {
-            Tier.PURE: dict(coupling=Coupling.NONE, spdx="MIT",
-                            conveyance=Conveyance.NONE),
-            Tier.PERMISSIVE: dict(coupling=Coupling.IN_PROCESS, spdx="Apache-2.0",
-                                  conveyance=Conveyance.CONVEYS),
-            Tier.WEAK_COPYLEFT: dict(coupling=Coupling.IN_PROCESS,
-                                     spdx="LGPL-2.1-or-later",
-                                     conveyance=Conveyance.CONVEYS),
-            Tier.COPYLEFT_TOOL: dict(coupling=Coupling.SUBPROCESS,
-                                     spdx="GPL-3.0-or-later",
-                                     conveyance=Conveyance.FINDS),
-            Tier.COPYLEFT_SHIPPED: dict(coupling=Coupling.SUBPROCESS,
-                                        spdx="GPL-2.0-or-later",
-                                        conveyance=Conveyance.CONVEYS),
+            Tier.PURE: dict(
+                coupling=Coupling.NONE, spdx="MIT", conveyance=Conveyance.NONE
+            ),
+            Tier.PERMISSIVE: dict(
+                coupling=Coupling.IN_PROCESS,
+                spdx="Apache-2.0",
+                conveyance=Conveyance.CONVEYS,
+            ),
+            Tier.WEAK_COPYLEFT: dict(
+                coupling=Coupling.IN_PROCESS,
+                spdx="LGPL-2.1-or-later",
+                conveyance=Conveyance.CONVEYS,
+            ),
+            Tier.COPYLEFT_TOOL: dict(
+                coupling=Coupling.SUBPROCESS,
+                spdx="GPL-3.0-or-later",
+                conveyance=Conveyance.FINDS,
+            ),
+            Tier.COPYLEFT_SHIPPED: dict(
+                coupling=Coupling.SUBPROCESS,
+                spdx="GPL-2.0-or-later",
+                conveyance=Conveyance.CONVEYS,
+            ),
         }
         for expected, axes in cases.items():
             assert project_onto_ladder(_terms(**axes)) is expected
@@ -366,7 +378,7 @@ class TestUnknownIsARefusal:
             check(assessment, MOST_PERMISSIVE, "effect 'x'")
 
     def test_an_unverified_row_refuses(self):
-        """"Do not cite as fact" has to be executable to hold."""
+        """ "Do not cite as fact" has to be executable to hold."""
         assessment = classify(_terms(verified=False))
         assert assessment.verdict is Verdict.UNKNOWN
         assert "UNVERIFIED" in " ".join(assessment.reasons)
@@ -470,11 +482,15 @@ class TestCompositeProviders:
         clears; the other part is over the ceiling and must still refuse.
         """
         over_ceiling = _terms(
-            provider="pair", component="binary", spdx="GPL-2.0-or-later",
+            provider="pair",
+            component="binary",
+            spdx="GPL-2.0-or-later",
             conveyance=Conveyance.CONVEYS,
         )
         restricted = _terms(
-            provider="pair", component="weights", spdx="MIT",
+            provider="pair",
+            component="weights",
+            spdx="MIT",
             coupling=Coupling.IN_PROCESS,
             conveyance=Conveyance.FINDS,
             field_of_use=FieldOfUse.NON_COMMERCIAL,
@@ -635,18 +651,14 @@ class TestAdvisories:
                 coupling=Coupling.IN_PROCESS,
                 reach=Reach.NONE,
             )
-        announced = classify(
-            _terms(spdx="LicenseRef-x", reach=Reach.NONE, note="why")
-        )
+        announced = classify(_terms(spdx="LicenseRef-x", reach=Reach.NONE, note="why"))
         assert any("recorded explicitly" in a for a in announced.advisories)
 
     def test_stale_evidence_is_reported_never_auto_refused(self):
         assessment = classify(
             _terms(
                 evidence=(
-                    Evidence(
-                        method="read", observed="x", observed_on="2001-01-01"
-                    ),
+                    Evidence(method="read", observed="x", observed_on="2001-01-01"),
                 )
             )
         )
@@ -659,16 +671,19 @@ class TestTheEnvironmentJoin:
 
     def test_the_tier_follows_the_binary_and_not_the_effect(self):
         """The single most important consequence: a tier cannot be a constant."""
-        gpl = FfmpegEnv(path="/gpl/ffmpeg", licence=Licence.GPL3,
-                        filters=frozenset({"lut3d"}))
-        lgpl = FfmpegEnv(path="/lgpl/ffmpeg", licence=Licence.LGPL21,
-                         filters=frozenset({"lut3d"}))
+        gpl = FfmpegEnv(
+            path="/gpl/ffmpeg", licence=Licence.GPL3, filters=frozenset({"lut3d"})
+        )
+        lgpl = FfmpegEnv(
+            path="/lgpl/ffmpeg", licence=Licence.LGPL21, filters=frozenset({"lut3d"})
+        )
         assert classify(ffmpeg_terms(gpl)).tier is Tier.COPYLEFT_TOOL
         assert classify(ffmpeg_terms(lgpl)).tier is Tier.WEAK_COPYLEFT
 
     def test_a_bundled_binary_conveys_where_a_found_one_finds(self):
-        env = FfmpegEnv(path="/wheel/ffmpeg", licence=Licence.GPL2,
-                        filters=frozenset({"lut3d"}))
+        env = FfmpegEnv(
+            path="/wheel/ffmpeg", licence=Licence.GPL2, filters=frozenset({"lut3d"})
+        )
         assert classify(ffmpeg_terms(env)).tier is Tier.COPYLEFT_TOOL
         shipped = ffmpeg_terms(env, realisation="pypi:imageio-ffmpeg")
         assert shipped.conveyance is Conveyance.CONVEYS
@@ -676,8 +691,11 @@ class TestTheEnvironmentJoin:
 
     def test_a_nonfree_build_is_refused_before_any_ceiling(self):
         """FFmpeg's own words, and no evidence lifts them."""
-        env = FfmpegEnv(path="/nonfree/ffmpeg", licence=Licence.NONFREE,
-                        filters=frozenset({"lut3d"}))
+        env = FfmpegEnv(
+            path="/nonfree/ffmpeg",
+            licence=Licence.NONFREE,
+            filters=frozenset({"lut3d"}),
+        )
         assessment = classify(ffmpeg_terms(env))
         assert assessment.verdict is Verdict.FORBIDDEN
         with pytest.raises(LicenceForbidden) as excinfo:
@@ -686,15 +704,21 @@ class TestTheEnvironmentJoin:
 
     def test_a_nonfree_build_is_not_folded_into_unknown(self):
         """Their remedies are opposites: one says supply evidence."""
-        env = FfmpegEnv(path="/nonfree/ffmpeg", licence=Licence.NONFREE,
-                        filters=frozenset({"lut3d"}))
+        env = FfmpegEnv(
+            path="/nonfree/ffmpeg",
+            licence=Licence.NONFREE,
+            filters=frozenset({"lut3d"}),
+        )
         with pytest.raises(LicenceForbidden):
             check(classify(ffmpeg_terms(env)), DFLT_POLICY, "effect 'x'")
 
     def test_an_unclassifiable_build_is_unknown_not_lgpl(self):
         """No evidence of GPL is not evidence of LGPL."""
-        env = FfmpegEnv(path="/mystery/ffmpeg", licence=Licence.UNKNOWN,
-                        filters=frozenset({"lut3d"}))
+        env = FfmpegEnv(
+            path="/mystery/ffmpeg",
+            licence=Licence.UNKNOWN,
+            filters=frozenset({"lut3d"}),
+        )
         assert classify(ffmpeg_terms(env)).verdict is Verdict.UNKNOWN
 
     def test_an_unprobed_environment_is_unknown(self):
@@ -702,8 +726,11 @@ class TestTheEnvironmentJoin:
 
     def test_a_gated_filter_is_the_reason_not_a_higher_tier(self):
         """The binary is already GPL; the filters say why it has to be."""
-        env = FfmpegEnv(path="/gpl/ffmpeg", licence=Licence.GPL3,
-                        filters=frozenset({"lut3d", "lutrgb", "eq"}))
+        env = FfmpegEnv(
+            path="/gpl/ffmpeg",
+            licence=Licence.GPL3,
+            filters=frozenset({"lut3d", "lutrgb", "eq"}),
+        )
         clean = assess_ffmpeg_chain(["lut3d", "lutrgb"], env=env)
         gated = assess_ffmpeg_chain(["lut3d", "eq"], env=env)
         assert clean.tier is gated.tier is Tier.COPYLEFT_TOOL
@@ -712,8 +739,11 @@ class TestTheEnvironmentJoin:
 
     def test_a_gpl_gated_filter_on_an_lgpl_build_is_a_contradiction(self):
         """The two authorities disagree, so looks refuses rather than choosing."""
-        env = FfmpegEnv(path="/lgpl/ffmpeg", licence=Licence.LGPL21,
-                        filters=frozenset({"lut3d", "eq"}))
+        env = FfmpegEnv(
+            path="/lgpl/ffmpeg",
+            licence=Licence.LGPL21,
+            filters=frozenset({"lut3d", "eq"}),
+        )
         assessment = assess_ffmpeg_chain(["eq"], env=env)
         assert assessment.verdict is Verdict.UNKNOWN
         with pytest.raises(LicenceUnknown) as excinfo:
@@ -722,17 +752,20 @@ class TestTheEnvironmentJoin:
 
     def test_a_missing_filter_is_reported_as_an_availability_fact(self):
         """Availability is the stronger check, and it is the compiler's."""
-        env = FfmpegEnv(path="/lgpl/ffmpeg", licence=Licence.LGPL21,
-                        filters=frozenset({"lut3d"}))
+        env = FfmpegEnv(
+            path="/lgpl/ffmpeg", licence=Licence.LGPL21, filters=frozenset({"lut3d"})
+        )
         assessment = assess_ffmpeg_chain(["lut3d", "eq"], env=env)
-        assert any("not in the declared environment" in a
-                   for a in assessment.advisories)
+        assert any(
+            "not in the declared environment" in a for a in assessment.advisories
+        )
         assert any("/lgpl/ffmpeg" in a for a in assessment.advisories)
 
     def test_an_unrecognised_filter_name_raises_rather_than_reporting_clean(self):
         """The fail-open that would sit exactly at the licence tier's door."""
-        env = FfmpegEnv(path="/gpl/ffmpeg", licence=Licence.GPL3,
-                        filters=frozenset({"lut3d"}))
+        env = FfmpegEnv(
+            path="/gpl/ffmpeg", licence=Licence.GPL3, filters=frozenset({"lut3d"})
+        )
         with pytest.raises(UnknownFilter):
             assess_ffmpeg_chain(["nosuchfilter"], env=env)
         with pytest.raises(UnknownFilter):
@@ -740,8 +773,9 @@ class TestTheEnvironmentJoin:
 
     def test_geq_does_not_need_a_gpl_build(self):
         """Relicensed in FFmpeg 4.3. The belief outlives the fact."""
-        env = FfmpegEnv(path="/gpl/ffmpeg", licence=Licence.GPL3,
-                        filters=frozenset({"geq"}))
+        env = FfmpegEnv(
+            path="/gpl/ffmpeg", licence=Licence.GPL3, filters=frozenset({"geq"})
+        )
         assert not any(
             "--enable-gpl" in r for r in assess_ffmpeg_chain(["geq"], env=env).reasons
         )
@@ -862,9 +896,7 @@ class TestTheLedger:
             ("ebsynth", "github:jamriska/ebsynth", "code"): Tier.PERMISSIVE,
             ("anime4k", "github:bloc97/Anime4K", "assets"): Tier.PERMISSIVE,
             ("ravu", "github:bjin/mpv-prescalers", "assets"): Tier.WEAK_COPYLEFT,
-            ("fsrcnnx", "github:igv/FSRCNN-TensorFlow", "assets"): (
-                Tier.WEAK_COPYLEFT
-            ),
+            ("fsrcnnx", "github:igv/FSRCNN-TensorFlow", "assets"): (Tier.WEAK_COPYLEFT),
             ("minimax", "hosted:MiniMax-H3", "weights"): Verdict.FORBIDDEN,
             (
                 "stability",
@@ -881,9 +913,7 @@ class TestTheLedger:
                 "weights:Lightricks/LTX-Video",
                 "weights",
             ): Verdict.FIELD_RESTRICTED,
-            ("bytedance", "weights:ByteDance/Bernini-R", "weights"): (
-                Tier.PERMISSIVE
-            ),
+            ("bytedance", "weights:ByteDance/Bernini-R", "weights"): (Tier.PERMISSIVE),
             ("adobe-lut-packs", "commercial:various", "assets"): Verdict.UNKNOWN,
         }
         rows = {t.key: t for t in ledger()}
@@ -1083,3 +1113,78 @@ class TestLedgerRowValidation:
 
         with pytest.raises(ValueError, match="Conveyance"):
             _terms_from_row(self._row(conveyance="ships_it"))
+
+
+# --- the licence vocabulary as validated data (looks#58 item 3) ---------------
+
+
+def test_vocabulary_names_cover_every_spdx_the_ledger_uses():
+    import json
+    from looks.licence import LEDGER_PATH, SPDX_IDS, is_valid_licence
+
+    rows = json.loads(LEDGER_PATH.read_text())
+    spdx = {v["spdx"] for v in _walk_spdx(rows)}
+    assert spdx
+    bad = sorted(s for s in spdx if not is_valid_licence(s))
+    assert not bad, f"ledger names outside the vocabulary: {bad}"
+    assert "MIT" in SPDX_IDS
+
+
+def _walk_spdx(node):
+    if isinstance(node, dict):
+        if "spdx" in node:
+            yield node
+        for v in node.values():
+            yield from _walk_spdx(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk_spdx(v)
+
+
+def test_reach_table_is_the_data_file():
+    from looks.licence import REACH_BY_SPDX, SPDX_IDS, Reach, reach_of
+
+    assert reach_of("GPL-3.0-or-later") is Reach.PROGRAM
+    assert set(REACH_BY_SPDX) <= SPDX_IDS
+    assert reach_of("CC-BY-NC-4.0") is Reach.UNKNOWN  # named, but no reach decided
+
+
+def test_excluded_is_never_accepted():
+    from looks.licence import EXCLUDED_SPDX, SPDX_IDS
+
+    assert not set(EXCLUDED_SPDX) & SPDX_IDS
+
+
+def _vocab(tmp_path, **patch):
+    import json
+    from looks.licence import LICENCE_VOCABULARY_PATH
+
+    raw = json.loads(LICENCE_VOCABULARY_PATH.read_text())
+    raw.update(patch)
+    p = tmp_path / "v.json"
+    p.write_text(json.dumps(raw))
+    return p
+
+
+def test_bad_vocabulary_is_refused(tmp_path):
+    import pytest
+    from looks.licence import _load_vocabulary
+
+    with pytest.raises(ValueError, match="not a Reach"):
+        _load_vocabulary(_vocab(tmp_path, reach={"strongest": ["MIT"]}))
+    with pytest.raises(ValueError, match="listed twice"):
+        _load_vocabulary(_vocab(tmp_path, reach={"none": ["MIT"], "file": ["MIT"]}))
+    with pytest.raises(ValueError, match="two sections"):
+        _load_vocabulary(_vocab(tmp_path, excluded={"MIT": "x"}))
+    with pytest.raises(ValueError, match="schema"):
+        _load_vocabulary(_vocab(tmp_path, schema="nope"))
+
+
+def test_validate_licence():
+    import pytest
+    from looks.licence import validate_licence
+
+    assert validate_licence("MIT OR Apache-2.0") == "MIT OR Apache-2.0"
+    assert validate_licence("unknown") == "unknown"
+    with pytest.raises(ValueError, match="LicenseRef"):
+        validate_licence("flux-dev")

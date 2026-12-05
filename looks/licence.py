@@ -80,10 +80,12 @@ from __future__ import annotations
 
 import enum
 import json
+import re
 from dataclasses import dataclass, replace
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from types import MappingProxyType
 from typing import Iterable, Mapping, Optional, Sequence
 
 from looks.environment import FfmpegEnv, Licence, needs_gpl
@@ -99,6 +101,12 @@ __all__ = [
     "REACH_BY_SPDX",
     "EXCLUDED_SPDX",
     "reach_of",
+    "SPDX_IDS",
+    "LICENSE_REF",
+    "UNKNOWN_LICENCE",
+    "LICENCE_VOCABULARY_PATH",
+    "is_valid_licence",
+    "validate_licence",
     # The policy projection.
     "Tier",
     "Verdict",
@@ -141,11 +149,6 @@ __all__ = [
     "SPDX_LICENSE_LIST_VERSION",
     "STALE_AFTER_DAYS",
 ]
-
-#: The SPDX License List release :data:`REACH_BY_SPDX` is written against.
-#: Recorded because the mapping is only as current as the list it was read
-#: from, and a widened row is a dated decision.
-SPDX_LICENSE_LIST_VERSION = "3.28.0"  # released 2026-02-20
 
 #: Days after which a ledger row's evidence is *reported* stale. Deliberately
 #: never an automatic refusal: staleness is not a licence fact, refusing on it
@@ -265,62 +268,116 @@ RESTRICTED_FIELDS: frozenset[FieldOfUse] = frozenset(
 #: The reaches that put an in-process implementation in the forbidden region.
 STRONG_COPYLEFT: frozenset[Reach] = frozenset({Reach.PROGRAM, Reach.NETWORK})
 
+#: The licence vocabulary, as data (``looks/data/licence_vocabulary.json``): the
+#: SSOT for every SPDX name looks accepts, so a package that records licences
+#: (falaw's terms ledger) imports the names instead of keeping its own list.
+LICENCE_VOCABULARY_PATH = Path(__file__).parent / "data" / "licence_vocabulary.json"
+LICENCE_VOCABULARY_SCHEMA = "looks.licence_vocabulary/v1"
+
+
+def _load_vocabulary(path: Path = LICENCE_VOCABULARY_PATH):
+    """Read and validate the vocabulary file; raise ``ValueError`` on a bad row.
+
+    Validated here, at import, so a typo in the data cannot become a silently
+    unknown licence: unknown reach names, an id listed twice, and an excluded id
+    that is also accepted are all refused.
+    """
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if raw.get("schema") != LICENCE_VOCABULARY_SCHEMA:
+        raise ValueError(
+            f"{path.name}: schema {raw.get('schema')!r}, expected "
+            f"{LICENCE_VOCABULARY_SCHEMA!r}"
+        )
+    reach: dict[str, Reach] = {}
+    for reach_name, ids in raw["reach"].items():
+        try:
+            r = Reach(reach_name)
+        except ValueError:
+            raise ValueError(
+                f"{path.name}: {reach_name!r} is not a Reach "
+                f"({[x.value for x in Reach]})"
+            ) from None
+        for i in ids:
+            if i in reach:
+                raise ValueError(f"{path.name}: {i!r} is listed twice")
+            reach[i] = r
+    named = dict(raw["named_without_reach"])
+    excluded = dict(raw["excluded"])
+    clashes = (set(reach) & set(named)) | (set(excluded) & (set(reach) | set(named)))
+    if clashes:
+        raise ValueError(f"{path.name}: {sorted(clashes)} appear in two sections")
+    return (
+        reach,
+        excluded,
+        frozenset(reach) | frozenset(named),
+        raw["spdx_license_list_version"],
+    )
+
+
+_REACH, _EXCLUDED, _NAMED, _LIST_VERSION = _load_vocabulary()
+
+#: The SPDX License List release :data:`REACH_BY_SPDX` is written against.
+#: Recorded because the mapping is only as current as the list it was read
+#: from, and a widened row is a dated decision.
+SPDX_LICENSE_LIST_VERSION = _LIST_VERSION
+
 #: SPDX identifier -> copyleft :class:`Reach`. SPDX is the vocabulary; the axes
 #: are ours, because SPDX encodes none of them — it cannot say whether you
 #: linked or executed, whether you shipped or found, or whether the field of
 #: use is restricted. Anything unlisted is :attr:`Reach.UNKNOWN`, which
 #: refuses, in both directions. Widening this table is a dated decision, never
-#: a convenience.
-REACH_BY_SPDX: Mapping[str, Reach] = {
-    **{
-        k: Reach.NONE
-        for k in (
-            "MIT",
-            "MIT-0",
-            "BSD-2-Clause",
-            "BSD-3-Clause",
-            "0BSD",
-            "ISC",
-            "Apache-2.0",
-            "CC0-1.0",
-            "Unlicense",
-            "BlueOak-1.0.0",
-            "Python-2.0",
-        )
-    },
-    **{k: Reach.FILE for k in ("MPL-2.0", "EPL-2.0", "CDDL-1.0")},
-    **{
-        k: Reach.LIBRARY
-        for k in (
-            "LGPL-2.1-only",
-            "LGPL-2.1-or-later",
-            "LGPL-3.0-only",
-            "LGPL-3.0-or-later",
-        )
-    },
-    **{
-        k: Reach.PROGRAM
-        for k in (
-            "GPL-2.0-only",
-            "GPL-2.0-or-later",
-            "GPL-3.0-only",
-            "GPL-3.0-or-later",
-            "SSPL-1.0",
-        )
-    },
-    **{k: Reach.NETWORK for k in ("AGPL-3.0-only", "AGPL-3.0-or-later")},
-}
+#: a convenience. Data: ``looks/data/licence_vocabulary.json``.
+REACH_BY_SPDX: Mapping[str, Reach] = MappingProxyType(_REACH)
 
 #: Identifiers left out of :data:`REACH_BY_SPDX` on purpose, with the reason.
 #: Recorded rather than merely omitted, because an absence looks identical to
 #: an oversight and someone eventually "fixes" it.
-EXCLUDED_SPDX: Mapping[str, str] = {
-    "BSD-4-Clause": (
-        "the advertising clause is a real obligation, and the text is "
-        "word-for-word BSD-3-Clause plus one paragraph — so it must be "
-        "excluded explicitly or it gets waved through as BSD"
-    ),
-}
+EXCLUDED_SPDX: Mapping[str, str] = MappingProxyType(_EXCLUDED)
+
+#: Every SPDX identifier the vocabulary accepts by name (with or without a reach).
+SPDX_IDS: frozenset[str] = _NAMED
+
+#: SPDX's own convention for bespoke terms: any ``LicenseRef-*`` is a valid name.
+LICENSE_REF = re.compile(r"LicenseRef-[A-Za-z0-9.\-]+")
+
+#: A ledger's spelling for "nobody has read the terms yet".
+UNKNOWN_LICENCE = "unknown"
+
+
+def is_valid_licence(expression: str, *, known: frozenset[str] = SPDX_IDS) -> bool:
+    """Whether *expression* is ``unknown``, or names from *known* / ``LicenseRef-*``
+    joined by ``AND`` / ``OR`` (parentheses ignored).
+
+    >>> is_valid_licence("Apache-2.0")
+    True
+    >>> is_valid_licence("MIT OR LicenseRef-vendor-terms")
+    True
+    >>> is_valid_licence("BSD-4-Clause")
+    False
+    >>> is_valid_licence("flux-1-dev-non-commercial-license")
+    False
+    """
+    if expression == UNKNOWN_LICENCE:
+        return True
+    tokens = expression.replace("(", " ").replace(")", " ").split()
+    ids, ops = tokens[::2], tokens[1::2]
+    return (
+        bool(tokens)
+        and len(tokens) % 2 == 1
+        and all(op in ("AND", "OR") for op in ops)
+        and all(i in known or LICENSE_REF.fullmatch(i) for i in ids)
+    )
+
+
+def validate_licence(expression: str, *, known: frozenset[str] = SPDX_IDS) -> str:
+    """*expression* itself, or ``ValueError`` saying how to spell it."""
+    if not is_valid_licence(expression, known=known):
+        raise ValueError(
+            f"licence {expression!r} is not an SPDX id from looks.licence.SPDX_IDS "
+            "nor a LicenseRef-* name (use e.g. 'LicenseRef-vendor-terms' for "
+            "bespoke terms), nor 'unknown'"
+        )
+    return expression
 
 
 def reach_of(spdx: str) -> Reach:

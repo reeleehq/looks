@@ -1,0 +1,22 @@
+{
+  "schema": "looks.licence_vocabulary/v1",
+  "spdx_license_list_version": "3.28.0",
+  "about": "The one licence vocabulary: every SPDX identifier looks (and the packages that import it, such as falaw) may name, with the copyleft reach looks derives from it. Widening it is a dated decision, never a convenience; validated at import by looks.licence.",
+  "reach": {
+    "none": ["MIT", "MIT-0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "ISC", "Apache-2.0", "CC0-1.0", "Unlicense", "BlueOak-1.0.0", "Python-2.0"],
+    "file": ["MPL-2.0", "EPL-2.0", "CDDL-1.0"],
+    "library": ["LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later"],
+    "program": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "SSPL-1.0"],
+    "network": ["AGPL-3.0-only", "AGPL-3.0-or-later"]
+  },
+  "named_without_reach": {
+    "CC-BY-4.0": "a content licence: SPDX names it, but it says nothing about linking, so no copyleft reach is derived",
+    "CC-BY-SA-4.0": "a content licence: see CC-BY-4.0",
+    "CC-BY-NC-4.0": "a content licence with a field-of-use restriction, which is a separate axis (FieldOfUse), not a reach",
+    "CC-BY-NC-SA-4.0": "see CC-BY-NC-4.0",
+    "WTFPL": "listed so a ledger can name it; no reach has been decided for it"
+  },
+  "excluded": {
+    "BSD-4-Clause": "the advertising clause is a real obligation, and the text is word-for-word BSD-3-Clause plus one paragraph, so it must be excluded explicitly or it gets waved through as BSD"
+  }
+}
