@@ -178,64 +178,67 @@ keeps the package honest would have nothing left to protect.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.GRAPH_LEVEL_SPECIALS" title="looks.ffmpeg.GRAPH_LEVEL_SPECIALS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GRAPH_LEVEL_SPECIALS</span></code></a></p></td>
 <td><p>Characters the <strong>filtergraph</strong> parser gives meaning to across the graph: <code class="docutils literal notranslate"><span class="pre">,</span></code> chains, <code class="docutils literal notranslate"><span class="pre">;</span></code> separates, <code class="docutils literal notranslate"><span class="pre">[]</span></code> delimit pad labels, <code class="docutils literal notranslate"><span class="pre">\\</span></code> and <code class="docutils literal notranslate"><span class="pre">'</span></code> do that parser's quoting.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RGB_DOMAIN_FILTERS" title="looks.ffmpeg.RGB_DOMAIN_FILTERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RGB_DOMAIN_FILTERS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.EDGE_WHITESPACE" title="looks.ffmpeg.EDGE_WHITESPACE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EDGE_WHITESPACE</span></code></a></p></td>
+<td><p>What ffmpeg's <code class="docutils literal notranslate"><span class="pre">av_get_token</span></code> trims from both ends of a token unless escaped.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RGB_DOMAIN_FILTERS" title="looks.ffmpeg.RGB_DOMAIN_FILTERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RGB_DOMAIN_FILTERS</span></code></a></p></td>
 <td><p>Filters that only take RGB, so ffmpeg converts YUV to RGB and back around them.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.YUV_DOMAIN_FILTERS" title="looks.ffmpeg.YUV_DOMAIN_FILTERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YUV_DOMAIN_FILTERS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.YUV_DOMAIN_FILTERS" title="looks.ffmpeg.YUV_DOMAIN_FILTERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YUV_DOMAIN_FILTERS</span></code></a></p></td>
 <td><p>Filters that only take YUV (or gray), so ffmpeg converts an RGB input to YUV and back around them, with a matrix nothing declares: the mirror of <a class="reference internal" href="#looks.ffmpeg.RGB_DOMAIN_FILTERS" title="looks.ffmpeg.RGB_DOMAIN_FILTERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">RGB_DOMAIN_FILTERS</span></code></a>, issue #56.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RGB_RUN" title="looks.ffmpeg.RGB_RUN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RGB_RUN</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RGB_RUN" title="looks.ffmpeg.RGB_RUN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RGB_RUN</span></code></a></p></td>
 <td><p>The two kinds of run <code class="code docutils literal notranslate"><span class="pre">vf</span></code> wraps in the clip's colour matrix.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.YUV_RUN" title="looks.ffmpeg.YUV_RUN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YUV_RUN</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.YUV_RUN" title="looks.ffmpeg.YUV_RUN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YUV_RUN</span></code></a></p></td>
 <td><p>The two kinds of run <code class="code docutils literal notranslate"><span class="pre">vf</span></code> wraps in the clip's colour matrix.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RGB_ONLY_IMPL_VERSION" title="looks.ffmpeg.RGB_ONLY_IMPL_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RGB_ONLY_IMPL_VERSION</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RGB_ONLY_IMPL_VERSION" title="looks.ffmpeg.RGB_ONLY_IMPL_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RGB_ONLY_IMPL_VERSION</span></code></a></p></td>
 <td><p>The version of an implementation that sits in an RGB-only run.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.YUV_ONLY_IMPL_VERSION" title="looks.ffmpeg.YUV_ONLY_IMPL_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YUV_ONLY_IMPL_VERSION</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.YUV_ONLY_IMPL_VERSION" title="looks.ffmpeg.YUV_ONLY_IMPL_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YUV_ONLY_IMPL_VERSION</span></code></a></p></td>
 <td><p>The version of a YUV-only implementation, since <code class="code docutils literal notranslate"><span class="pre">vf</span></code> declares the matrix around it on an RGB clip (issue #56), which moves that clip's pixels.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.LUTYUV_FIXED_REVISION" title="looks.ffmpeg.LUTYUV_FIXED_REVISION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUTYUV_FIXED_REVISION</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.LUTYUV_FIXED_REVISION" title="looks.ffmpeg.LUTYUV_FIXED_REVISION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUTYUV_FIXED_REVISION</span></code></a></p></td>
 <td><p>The revision of an implementation whose <code class="docutils literal notranslate"><span class="pre">lutyuv</span></code> became depth-independent and stopped clamping chroma (issue #63): its pixels moved on clips above 8 bits and on chroma outside 16..240.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.CONTRAST_PIVOT_8BIT" title="looks.ffmpeg.CONTRAST_PIVOT_8BIT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONTRAST_PIVOT_8BIT</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.CONTRAST_PIVOT_8BIT" title="looks.ffmpeg.CONTRAST_PIVOT_8BIT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONTRAST_PIVOT_8BIT</span></code></a></p></td>
 <td><p>the mid grey <code class="docutils literal notranslate"><span class="pre">eq</span></code> turns about.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.LUTYUV_DEPTH_SCALE" title="looks.ffmpeg.LUTYUV_DEPTH_SCALE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUTYUV_DEPTH_SCALE</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.LUTYUV_DEPTH_SCALE" title="looks.ffmpeg.LUTYUV_DEPTH_SCALE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUTYUV_DEPTH_SCALE</span></code></a></p></td>
 <td><p>1, 4, 16, 256 at 8, 10, 12, 16 bits.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.LUTYUV_CHROMA_UNTOUCHED" title="looks.ffmpeg.LUTYUV_CHROMA_UNTOUCHED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUTYUV_CHROMA_UNTOUCHED</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.LUTYUV_CHROMA_UNTOUCHED" title="looks.ffmpeg.LUTYUV_CHROMA_UNTOUCHED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LUTYUV_CHROMA_UNTOUCHED</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lutyuv</span></code>'s chroma left as it is.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.SETSAR_MAX" title="looks.ffmpeg.SETSAR_MAX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SETSAR_MAX</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.SETSAR_MAX" title="looks.ffmpeg.SETSAR_MAX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SETSAR_MAX</span></code></a></p></td>
 <td><p><code class="code docutils literal notranslate"><span class="pre">setsar</span></code>'s largest allowed rational term.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.LABEL_NAMESPACE" title="looks.ffmpeg.LABEL_NAMESPACE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LABEL_NAMESPACE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.LABEL_NAMESPACE" title="looks.ffmpeg.LABEL_NAMESPACE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LABEL_NAMESPACE</span></code></a></p></td>
 <td><p>Prefix of the pad labels a branching effect uses internally, so they stay clear of a host's own (<code class="docutils literal notranslate"><span class="pre">[a]</span></code>, <code class="docutils literal notranslate"><span class="pre">[bg]</span></code>: note 05, label rule 2).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_HARMONIC" title="looks.ffmpeg.RIPPLE_HARMONIC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_HARMONIC</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_HARMONIC" title="looks.ffmpeg.RIPPLE_HARMONIC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_HARMONIC</span></code></a></p></td>
 <td><p>Weight of the second horizontal harmonic against the first.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_SPEEDS" title="looks.ffmpeg.RIPPLE_SPEEDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_SPEEDS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_SPEEDS" title="looks.ffmpeg.RIPPLE_SPEEDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_SPEEDS</span></code></a></p></td>
 <td><p>Phase speeds of the two horizontal harmonics, radians per second.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_VERTICAL" title="looks.ffmpeg.RIPPLE_VERTICAL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_VERTICAL</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_VERTICAL" title="looks.ffmpeg.RIPPLE_VERTICAL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_VERTICAL</span></code></a></p></td>
 <td><p>Vertical wander, as a fraction of the horizontal amplitude.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_VERTICAL_WAVELENGTH" title="looks.ffmpeg.RIPPLE_VERTICAL_WAVELENGTH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_VERTICAL_WAVELENGTH</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_VERTICAL_WAVELENGTH" title="looks.ffmpeg.RIPPLE_VERTICAL_WAVELENGTH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_VERTICAL_WAVELENGTH</span></code></a></p></td>
 <td><p>Wavelength of the vertical wander along x, as a fraction of the width.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_VERTICAL_SPEED" title="looks.ffmpeg.RIPPLE_VERTICAL_SPEED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_VERTICAL_SPEED</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_VERTICAL_SPEED" title="looks.ffmpeg.RIPPLE_VERTICAL_SPEED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_VERTICAL_SPEED</span></code></a></p></td>
 <td><p>Phase speed of the vertical wander, radians per second.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_BLOOM_SIGMA" title="looks.ffmpeg.RIPPLE_BLOOM_SIGMA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_BLOOM_SIGMA</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_BLOOM_SIGMA" title="looks.ffmpeg.RIPPLE_BLOOM_SIGMA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_BLOOM_SIGMA</span></code></a></p></td>
 <td><p>The bloom's blur, as a fraction of the frame's height (14 px at 576).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_BLOOM_GAIN" title="looks.ffmpeg.RIPPLE_BLOOM_GAIN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_BLOOM_GAIN</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_BLOOM_GAIN" title="looks.ffmpeg.RIPPLE_BLOOM_GAIN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_BLOOM_GAIN</span></code></a></p></td>
 <td><p>a luma gain, and a lift as a fraction of <code class="docutils literal notranslate"><span class="pre">lutyuv</span></code>'s <code class="docutils literal notranslate"><span class="pre">maxval</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_BLOOM_PLANES" title="looks.ffmpeg.RIPPLE_BLOOM_PLANES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_BLOOM_PLANES</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#looks.ffmpeg.RIPPLE_BLOOM_PLANES" title="looks.ffmpeg.RIPPLE_BLOOM_PLANES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIPPLE_BLOOM_PLANES</span></code></a></p></td>
 <td><p>luma and both chroma, never alpha, so a transparent edge is not softened by the glow.</p></td>
 </tr>
 </tbody>
@@ -295,6 +298,11 @@ keeps the package honest would have nothing left to protect.</p>
 <dd class="field-odd"><p>Contrast’s pivot in 8-bit code values</p>
 </dd>
 </dl>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="looks.ffmpeg.EDGE_WHITESPACE">
+<span class="sig-prename descclassname"><span class="pre">looks.ffmpeg.</span></span><span class="sig-name descname"><span class="pre">EDGE_WHITESPACE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'</span> <span class="pre">\n\t\r'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.ffmpeg.EDGE_WHITESPACE" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.ffmpeg.EDGE_WHITESPACE'">¶</a></dt>
+<dd><p>What ffmpeg’s <code class="docutils literal notranslate"><span class="pre">av_get_token</span></code> trims from both ends of a token unless escaped.</p>
 </dd></dl>
 <dl class="py exception">
 <dt class="sig sig-object py" id="looks.ffmpeg.FfmpegBackendError">
@@ -477,6 +485,14 @@ escaping it only produced a backslash that was unescaped away again:</p>
 </span><span id="line-2"><span class="go">'100%.cube'</span>
 </span></code></pre></div>
 </div>
+<p>Whitespace at either end would be trimmed by both parsers, so it is escaped
+at both levels; whitespace inside the value is kept as it is:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">escape_filter_value</span><span class="p">(</span><span class="s2">" my lut.cube "</span><span class="p">)</span>
+</span><span id="line-2"><span class="go">'\\\\ my lut.cube\\\\\\ '</span>
+</span></code></pre></div>
+</div>
+<p>(The leading space follows <code class="docutils literal notranslate"><span class="pre">file=</span></code>, so the graph parser does not trim it; only
+the option parser does. The trailing one can end the whole argument string.)</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
@@ -723,6 +739,7 @@ and an identity round trip measured 1/255.</p>
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
 <li><a :data-current="activeSection === '#looks.ffmpeg.CONTRAST_PIVOT_8BIT'" class="reference internal" href="#looks.ffmpeg.CONTRAST_PIVOT_8BIT"><code class="docutils literal notranslate"><span class="pre">CONTRAST_PIVOT_8BIT</span></code></a></li>
+<li><a :data-current="activeSection === '#looks.ffmpeg.EDGE_WHITESPACE'" class="reference internal" href="#looks.ffmpeg.EDGE_WHITESPACE"><code class="docutils literal notranslate"><span class="pre">EDGE_WHITESPACE</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.ffmpeg.FfmpegBackendError'" class="reference internal" href="#looks.ffmpeg.FfmpegBackendError"><code class="docutils literal notranslate"><span class="pre">FfmpegBackendError</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.ffmpeg.GRAPH_LEVEL_SPECIALS'" class="reference internal" href="#looks.ffmpeg.GRAPH_LEVEL_SPECIALS"><code class="docutils literal notranslate"><span class="pre">GRAPH_LEVEL_SPECIALS</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.ffmpeg.LABEL_NAMESPACE'" class="reference internal" href="#looks.ffmpeg.LABEL_NAMESPACE"><code class="docutils literal notranslate"><span class="pre">LABEL_NAMESPACE</span></code></a></li>

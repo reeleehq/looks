@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T19:48:31Z",
+  "built_at": "2026-12-08T14:13:34Z",
   "package": {
     "name": "looks",
     "version": "0.0.46",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "3aed04429d1eecc8bb83dfb74a68daef43efb869",
-    "short_commit": "3aed044",
+    "commit": "18c5b13a32085dcad5bb56a8495d4093221f089e",
+    "short_commit": "18c5b13",
     "branch": "main",
-    "tags": [
-      "0.0.46"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/looks",
-    "commit_url": "https://github.com/reeleehq/looks/commit/3aed04429d1eecc8bb83dfb74a68daef43efb869",
+    "commit_url": "https://github.com/reeleehq/looks/commit/18c5b13a32085dcad5bb56a8495d4093221f089e",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/looks",
-    "sha": "e7efefff1467ca3da0781e0a087f0cb06d707c70",
+    "sha": "18c5b13a32085dcad5bb56a8495d4093221f089e",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47561345169",
-    "run_url": "https://github.com/reeleehq/looks/actions/runs/47561345169",
+    "run_id": "48077674671",
+    "run_url": "https://github.com/reeleehq/looks/actions/runs/48077674671",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -58,20 +56,20 @@
   },
   "site": {
     "modules_documented": 20,
-    "objects_documented": 713
+    "objects_documented": 714
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.45",
-    "relation": "ahead",
+    "latest": "0.0.47",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/looks && cd looks\ngit checkout 3aed04429d1eecc8bb83dfb74a68daef43efb869\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/looks && cd looks\ngit checkout 18c5b13a32085dcad5bb56a8495d4093221f089e\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.46) is ahead of the latest release on PyPI (0.0.45): these docs describe unreleased code."
+      "The documented version (0.0.46) is behind the latest release on PyPI (0.0.47): `pip install looks` gives newer code than these docs describe."
     ]
   }
 }

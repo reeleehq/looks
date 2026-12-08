@@ -3115,6 +3115,17 @@ escaping it only produced a backslash that was unescaped away again:
 '100%.cube'
 ```
 
+Whitespace at either end would be trimmed by both parsers, so it is escaped
+at both levels; whitespace inside the value is kept as it is:
+
+```pycon
+>>> escape_filter_value(" my lut.cube ")
+'\\\\ my lut.cube\\\\\\ '
+```
+
+(The leading space follows `file=`, so the graph parser does not trim it; only
+the option parser does. The trailing one can end the whole argument string.)
+
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 

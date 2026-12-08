@@ -51,6 +51,7 @@ keeps the package honest would have nothing left to protect.
 | [`OPTION_LEVEL_SPECIALS`](#looks.ffmpeg.OPTION_LEVEL_SPECIALS)      | Characters the **option** parser gives meaning to, within one filter's arguments.                                                                                                                                                |
 |-----------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`GRAPH_LEVEL_SPECIALS`](#looks.ffmpeg.GRAPH_LEVEL_SPECIALS)       | Characters the **filtergraph** parser gives meaning to across the graph: `,` chains, `;` separates, `[]` delimit pad labels, `\\` and `'` do that parser's quoting.                                                              |
+| [`EDGE_WHITESPACE`](#looks.ffmpeg.EDGE_WHITESPACE)            | What ffmpeg's `av_get_token` trims from both ends of a token unless escaped.                                                                                                                                                     |
 | [`RGB_DOMAIN_FILTERS`](#looks.ffmpeg.RGB_DOMAIN_FILTERS)         | Filters that only take RGB, so ffmpeg converts YUV to RGB and back around them.                                                                                                                                                  |
 | [`YUV_DOMAIN_FILTERS`](#looks.ffmpeg.YUV_DOMAIN_FILTERS)         | Filters that only take YUV (or gray), so ffmpeg converts an RGB input to YUV and back around them, with a matrix nothing declares: the mirror of [`RGB_DOMAIN_FILTERS`](#looks.ffmpeg.RGB_DOMAIN_FILTERS), issue #56. |
 | [`RGB_RUN`](#looks.ffmpeg.RGB_RUN)                    | The two kinds of run `vf` wraps in the clip's colour matrix.                                                                                                                                                                     |
@@ -98,6 +99,10 @@ the mid grey `eq` turns about.
 
 * **Type:**
   Contrast’s pivot in 8-bit code values
+
+### looks.ffmpeg.EDGE_WHITESPACE *= ' \\n\\t\\r'*
+
+What ffmpeg’s `av_get_token` trims from both ends of a token unless escaped.
 
 ### *exception* looks.ffmpeg.FfmpegBackendError
 
@@ -257,6 +262,17 @@ escaping it only produced a backslash that was unescaped away again:
 >>> escape_filter_value("100%.cube")
 '100%.cube'
 ```
+
+Whitespace at either end would be trimmed by both parsers, so it is escaped
+at both levels; whitespace inside the value is kept as it is:
+
+```pycon
+>>> escape_filter_value(" my lut.cube ")
+'\\\\ my lut.cube\\\\\\ '
+```
+
+(The leading space follows `file=`, so the graph parser does not trim it; only
+the option parser does. The trailing one can end the whole argument string.)
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

@@ -1,4 +1,4 @@
-> built 2026-12-05 19:48 UTC from 3aed044 (main) · looks 0.0.46. Details: build_info.json
+> built 2026-12-08 14:13 UTC from 18c5b13 (main) · looks 0.0.46. Details: build_info.json
 
 # index.html.md
 
@@ -1994,6 +1994,7 @@ keeps the package honest would have nothing left to protect.
 | [`OPTION_LEVEL_SPECIALS`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.OPTION_LEVEL_SPECIALS)      | Characters the **option** parser gives meaning to, within one filter's arguments.                                                                                                                                                |
 |-----------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`GRAPH_LEVEL_SPECIALS`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.GRAPH_LEVEL_SPECIALS)       | Characters the **filtergraph** parser gives meaning to across the graph: `,` chains, `;` separates, `[]` delimit pad labels, `\\` and `'` do that parser's quoting.                                                              |
+| [`EDGE_WHITESPACE`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.EDGE_WHITESPACE)            | What ffmpeg's `av_get_token` trims from both ends of a token unless escaped.                                                                                                                                                     |
 | [`RGB_DOMAIN_FILTERS`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.RGB_DOMAIN_FILTERS)         | Filters that only take RGB, so ffmpeg converts YUV to RGB and back around them.                                                                                                                                                  |
 | [`YUV_DOMAIN_FILTERS`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.YUV_DOMAIN_FILTERS)         | Filters that only take YUV (or gray), so ffmpeg converts an RGB input to YUV and back around them, with a matrix nothing declares: the mirror of [`RGB_DOMAIN_FILTERS`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.RGB_DOMAIN_FILTERS), issue #56. |
 | [`RGB_RUN`](_autosummary/looks.ffmpeg.html.md#looks.ffmpeg.RGB_RUN)                    | The two kinds of run `vf` wraps in the clip's colour matrix.                                                                                                                                                                     |
@@ -2041,6 +2042,10 @@ the mid grey `eq` turns about.
 
 * **Type:**
   Contrast’s pivot in 8-bit code values
+
+### looks.ffmpeg.EDGE_WHITESPACE *= ' \\n\\t\\r'*
+
+What ffmpeg’s `av_get_token` trims from both ends of a token unless escaped.
 
 ### *exception* looks.ffmpeg.FfmpegBackendError
 
@@ -2200,6 +2205,17 @@ escaping it only produced a backslash that was unescaped away again:
 >>> escape_filter_value("100%.cube")
 '100%.cube'
 ```
+
+Whitespace at either end would be trimmed by both parsers, so it is escaped
+at both levels; whitespace inside the value is kept as it is:
+
+```pycon
+>>> escape_filter_value(" my lut.cube ")
+'\\\\ my lut.cube\\\\\\ '
+```
+
+(The leading space follows `file=`, so the graph parser does not trim it; only
+the option parser does. The trailing one can end the whole argument string.)
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -6332,6 +6348,17 @@ escaping it only produced a backslash that was unescaped away again:
 >>> escape_filter_value("100%.cube")
 '100%.cube'
 ```
+
+Whitespace at either end would be trimmed by both parsers, so it is escaped
+at both levels; whitespace inside the value is kept as it is:
+
+```pycon
+>>> escape_filter_value(" my lut.cube ")
+'\\\\ my lut.cube\\\\\\ '
+```
+
+(The leading space follows `file=`, so the graph parser does not trim it; only
+the option parser does. The trailing one can end the whole argument string.)
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -12179,20 +12206,20 @@ frames...
 
 # About this build
 
-This documentation was built on **2026-12-05 19:48 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/3aed04429d1eecc8bb83dfb74a68daef43efb869"><code>3aed044</code></a> on branch <code>main</code>, for **looks 0.0.46** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:13 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/18c5b13a32085dcad5bb56a8495d4093221f089e"><code>18c5b13</code></a> on branch <code>main</code>, for **looks 0.0.46** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.46) is ahead of the latest release on PyPI (0.0.45): these docs describe unreleased code.
+- The documented version (0.0.46) is behind the latest release on PyPI (0.0.47): `pip install looks` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/looks/commit/3aed04429d1eecc8bb83dfb74a68daef43efb869"><code>3aed04429d1eecc8bb83dfb74a68daef43efb869</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/looks/commit/18c5b13a32085dcad5bb56a8495d4093221f089e"><code>18c5b13a32085dcad5bb56a8495d4093221f089e</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.46</code>                                                                                                                                   |
+| Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/looks</code>                                                                                                        |
 
@@ -12201,9 +12228,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/looks</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/47561345169">47561345169</a>       |
+| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/48077674671">48077674671</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>e7efefff1467ca3da0781e0a087f0cb06d707c70</code> (in the history of the built commit) |
+| Event commit | <code>18c5b13a32085dcad5bb56a8495d4093221f089e</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12228,13 +12255,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/looks/0.0.45/">0.0.45</a>, older than the documented version (0.0.46).
+Latest release: <a href="https://pypi.org/project/looks/0.0.47/">0.0.47</a>, newer than the documented version (0.0.46).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout 3aed04429d1eecc8bb83dfb74a68daef43efb869
+git checkout 18c5b13a32085dcad5bb56a8495d4093221f089e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
