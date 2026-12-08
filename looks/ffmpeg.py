@@ -104,9 +104,7 @@ def _escape_edge_whitespace(value: str) -> str:
         return "".join("\\" + c for c in value)
     start = value.index(body)
     lead, trail = value[:start], value[start + len(body) :]
-    return (
-        "".join("\\" + c for c in lead) + body + "".join("\\" + c for c in trail)
-    )
+    return "".join("\\" + c for c in lead) + body + "".join("\\" + c for c in trail)
 
 
 def escape_filter_value(value: str) -> str:
