@@ -32,6 +32,12 @@ VALUES = [
     "trailing\\",
     "'",
     "\\'",
+    " lead",
+    "trail ",
+    "  ",
+    "\t tab and newline\n",
+    " a,b:c ",
+    "trail\\ ",
     "line\nbreak",
     "caf\u00e9 \u2603",
     "  padded  ",
@@ -147,3 +153,23 @@ def test_an_unclosed_fragment_is_refused_by_vf_with_a_message_not_a_character():
         step = dataclasses.replace(plan.steps[0], payload={"filter": bad})
         with pytest.raises(FfmpegBackendError, match="not closed"):
             vf(dataclasses.replace(plan, steps=(step,)))
+
+
+@pytest.mark.parametrize("value", ["  padded  ", " lead", "trail "])
+@pytest.mark.parametrize("tail", ["", ":interp=nearest"])
+def test_ffmpeg_itself_keeps_whitespace_at_the_ends_of_an_escaped_value(value, tail):
+    """Both of ffmpeg's parsers trim unescaped whitespace at a token's ends, so a value
+    with a leading or trailing space must arrive whole (here: lut3d names the file it
+    could not open). The lexer above does not model that trimming, so ffmpeg is the judge."""
+    import shutil
+    import subprocess
+
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("ffmpeg not on PATH")
+    graph = f"lut3d=file={escape_filter_value(value)}{tail}"
+    run = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostdin", "-f", "lavfi", "-i",
+         "color=c=red:s=16x16:d=0.04", "-vf", graph, "-f", "null", "-"],
+        capture_output=True, text=True, timeout=60,
+    )  # fmt: skip
+    assert f"] {value}: No such file or directory" in run.stderr, run.stderr[-400:]

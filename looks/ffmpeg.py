@@ -83,6 +83,32 @@ def _backslash_escape(value: str, specials: Sequence[str]) -> str:
     return value
 
 
+#: What ffmpeg's ``av_get_token`` trims from both ends of a token unless escaped.
+EDGE_WHITESPACE = " \n\t\r"
+
+
+def _escape_edge_whitespace(value: str) -> str:
+    r"""Backslash the whitespace at either end of ``value``, which a parser would trim.
+
+    Both the filtergraph and the option parser read a value with ``av_get_token``,
+    which drops unescaped leading and trailing whitespace; a backslashed space is
+    kept. Inner whitespace is left alone.
+
+    >>> _escape_edge_whitespace(" a b ")
+    '\\ a b\\ '
+    >>> _escape_edge_whitespace("  ")
+    '\\ \\ '
+    """
+    body = value.strip(EDGE_WHITESPACE)
+    if not body:
+        return "".join("\\" + c for c in value)
+    start = value.index(body)
+    lead, trail = value[:start], value[start + len(body) :]
+    return (
+        "".join("\\" + c for c in lead) + body + "".join("\\" + c for c in trail)
+    )
+
+
 def escape_filter_value(value: str) -> str:
     r"""Escape a value for use as a filter option inside a filtergraph.
 
@@ -100,9 +126,21 @@ def escape_filter_value(value: str) -> str:
 
     >>> escape_filter_value("100%.cube")
     '100%.cube'
+
+    Whitespace at either end would be trimmed by both parsers, so it is escaped
+    at both levels; whitespace inside the value is kept as it is:
+
+    >>> escape_filter_value(" my lut.cube ")
+    '\\\\ my lut.cube\\\\\\ '
+
+    (The leading space follows ``file=``, so the graph parser does not trim it; only
+    the option parser does. The trailing one can end the whole argument string.)
     """
-    return _backslash_escape(
-        _backslash_escape(value, OPTION_LEVEL_SPECIALS), GRAPH_LEVEL_SPECIALS
+    option_level = _escape_edge_whitespace(
+        _backslash_escape(value, OPTION_LEVEL_SPECIALS)
+    )
+    return _escape_edge_whitespace(
+        _backslash_escape(option_level, GRAPH_LEVEL_SPECIALS)
     )
 
 
