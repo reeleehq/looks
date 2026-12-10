@@ -995,25 +995,25 @@ Local sources were read directly in this session. Web references are cited as po
 
 [2] [FFmpeg `libavfilter/vf_lut3d.c`](https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_lut3d.c) — the source of `lut3d`'s pixel-format list. Pointer only; the list in §2.1 was read out of the running binary's `-loglevel debug` output.
 
-[3] `muvid/visualize/ffmpeg.py` — `/Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/visualize/ffmpeg.py`. The dependency-free binary wrappers: `run_ffmpeg`, `probe`, `has_filter` / `require_filter` (the pattern §2.4 says `looks` needs for `zscale`), and `$MUVID_FFMPEG_TIMEOUT_S`.
+[3] `muvid/visualize/ffmpeg.py` — `/Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/visualize/ffmpeg.py`. The dependency-free binary wrappers: `run_ffmpeg`, `probe`, `has_filter` / `require_filter` (the pattern §2.4 says `looks` needs for `zscale`), and `$MUVID_FFMPEG_TIMEOUT_S`.
 
-[4] `muvid/footage/assemble.py` — `/Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/footage/assemble.py`. The bounded-memory invariant (module docstring), the one-decoder-per-part `_render_part` whose `-vf` a `looks` `FilterStage` must splice into, the two-decoder `xfade` exception, and `_crop_filter`'s expression-ramp approach to time-varying geometry.
+[4] `muvid/footage/assemble.py` — `/Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/footage/assemble.py`. The bounded-memory invariant (module docstring), the one-decoder-per-part `_render_part` whose `-vf` a `looks` `FilterStage` must splice into, the two-decoder `xfade` exception, and `_crop_filter`'s expression-ramp approach to time-varying geometry.
 
-[5] `muvid/visualize/visuals.py` — `/Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/visualize/visuals.py`. `VisualPlan`, `register_visual`, `resolve_visual`'s path-returning escape hatch, and the `format=rgba` / `format=gbrp` comments that Rule C3 codifies.
+[5] `muvid/visualize/visuals.py` — `/Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/visualize/visuals.py`. `VisualPlan`, `register_visual`, `resolve_visual`'s path-returning escape hatch, and the `format=rgba` / `format=gbrp` comments that Rule C3 codifies.
 
 [6] `render_v2c.py` — `~/Downloads/que_calor/work/style/render_v2c.py`. The real mixed-backend chain: per-clip `MS_PARAMS`, the `bgr24` decode/encode pipe, and the encoder `-vf` carrying `lut3d` + `lutrgb`. Companion sources `stylize.py`, `mklut_b.py`, `tonematch.py` in the same directory, and the write-up `~/Downloads/que_calor/how_the_video_got_made__technical.md`.
 
-[7] `falaw/plan.py` — `/Users/thorwhalen/Dropbox/py/proj/t/falaw/falaw/plan.py`. `CallPlan` / `Plan`: the pure-data-then-execute split, "the *exact* tuple … would take", and the `cache_status` / cost vocabulary this note's `CompiledLook` mirrors.
+[7] `falaw/plan.py` — `/Users/thorwhalen/Dropbox/py/proj/r/falaw/falaw/plan.py`. `CallPlan` / `Plan`: the pure-data-then-execute split, "the *exact* tuple … would take", and the `cache_status` / cost vocabulary this note's `CompiledLook` mirrors.
 
-[8] `burns/backends.py` — `/Users/thorwhalen/Dropbox/py/proj/t/burns/burns/backends.py`. The `RenderBackend` Protocol + `RENDER_BACKENDS` registry, and the docstring naming an ffmpeg `zoompan` fast-path as the intended second backend.
+[8] `burns/backends.py` — `/Users/thorwhalen/Dropbox/py/proj/r/burns/burns/backends.py`. The `RenderBackend` Protocol + `RENDER_BACKENDS` registry, and the docstring naming an ffmpeg `zoompan` fast-path as the intended second backend.
 
 [9] [Adobe Cube LUT Specification 1.0](https://web.archive.org/web/20220220033515/https://wwwimages2.adobe.com/content/dam/acom/en/products/speedgrade/cc/pdfs/cube-lut-specification-1.0.pdf) — the `.cube` format `mklut_b.py` writes and `lut3d` reads. Pointer only.
 
 [10] [ITU-R BT.709](https://www.itu.int/rec/R-REC-BT.709) — the matrix/primaries/transfer triple §2.5 is about. Pointer only.
 
-[11] `mixing/video/video_util.py` — `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/video/video_util.py`. `SOCIAL_SIZES`, `resize_to_dimensions`, `normalize_video_dimensions` — the geometry tier `looks` inherits, and the moviepy coupling §6 flags.
+[11] `mixing/video/video_util.py` — `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/video/video_util.py`. `SOCIAL_SIZES`, `resize_to_dimensions`, `normalize_video_dimensions` — the geometry tier `looks` inherits, and the moviepy coupling §6 flags.
 
-[12] `looks/KICKOFF.md` — `/Users/thorwhalen/Dropbox/py/proj/t/looks/KICKOFF.md`. The non-negotiables this note is constrained by, the measured Que Calor facts, and the two open questions §6 returns to.
+[12] `looks/KICKOFF.md` — `/Users/thorwhalen/Dropbox/py/proj/r/looks/KICKOFF.md`. The non-negotiables this note is constrained by, the measured Que Calor facts, and the two open questions §6 returns to.
 
 [13] `opencv-python` wheel licence payload — read from the installed distributions on this machine, not from the web: `site-packages/cv2/LICENSE.txt` (MIT), `site-packages/cv2/LICENSE-3RD-PARTY.txt` (Apache-2.0 + LGPL-2.1 + LGPL-3 + MPL-2.0, and the FFmpeg-redistribution paragraph), and `site-packages/cv2/.dylibs/` (93 shared libraries incl. `libx264`, `libx265`, `libpostproc`, `libvidstab`). Versions inspected 2026-09-02: `opencv-python 4.12.0.88`, `opencv-python-headless 4.13.0.92`, `opencv-contrib-python 4.13.0.92`, macOS arm64. Upstream project page for context: [opencv-python on PyPI](https://pypi.org/project/opencv-python/) — **pointer only, not fetched**.
 

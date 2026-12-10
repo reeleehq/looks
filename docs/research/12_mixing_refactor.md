@@ -588,16 +588,16 @@ imageio-ffmpeg 0.6.0 → …/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1
 2. [FFmpeg Filters Documentation — `xfade`](https://ffmpeg.org/ffmpeg-filters.html#xfade) — the transition vocabulary, `duration` and `offset` semantics. Cross-checked against `ffmpeg -h filter=xfade` on the local 8.1 build.
 3. [FFmpeg Filters Documentation — `scale`](https://ffmpeg.org/ffmpeg-filters.html#scale-1) — `force_original_aspect_ratio`, `force_divisible_by`, and the `-2` sizing idiom.
 4. [FFmpeg License and Legal Considerations](https://ffmpeg.org/legal.html) — why `--enable-gpl` makes the resulting binary GPL, which is what makes `ffmpeg -L` the only honest self-report.
-5. `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/video/video_util.py` — the geometry tier as it stands; `SOCIAL_SIZES` at :16, `get_video_dimensions` at :25, `resize_to_dimensions` at :50, `normalize_video_dimensions` at :219.
-6. `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/video/video_concat.py` — the six transitions at :380, :389, :414, :439, :461, :500; the `normalize_video_dimensions` call site at :325.
-7. `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/video/thumbnail.py` — `_cover_resize` at :118, the fourth copy of centre-crop-to-aspect.
-8. `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/tests/test_guard_video_util.py` — the 13-function characterization suite written for this refactor.
-9. `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/tests/test_video_transitions.py` — the 2-function transition suite, which asserts a file is written but never that a blend occurred.
-10. `/Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/util.py` — `ffmpeg_exe` at :26, whose resolution order prefers the pip-bundled GPL binary.
-11. `/Users/thorwhalen/Dropbox/py/proj/t/paces/paces/derivation.py` — `mixing.get_video_dimensions` at :694, :889, :923; the floor is declared at `/Users/thorwhalen/Dropbox/py/proj/t/paces/pyproject.toml:56-60`.
-12. `/Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/footage/assemble.py:269` and `/Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/visualize/canvas.py:222,239` — the source-size-free `force_original_aspect_ratio` form already in the fleet; `canvas.py:224` is the live `eq` (GPL-gated) usage.
-13. `/Users/thorwhalen/Dropbox/py/proj/t/burns/burns/_frame.py` — `even` at :32 and `_cover_crop_box` at :68, the third copy of this arithmetic; `/Users/thorwhalen/Dropbox/py/proj/t/burns/burns/rect.py:30` is the normalised `Rect` that `looks.Box` is deliberately not.
-14. `/Users/thorwhalen/Dropbox/py/proj/t/looks/looks/environment.py` — `probe`, `parse_licence`, `parse_filters`, `needs_gpl`; already the right join point for `filters_used`.
+5. `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/video/video_util.py` — the geometry tier as it stands; `SOCIAL_SIZES` at :16, `get_video_dimensions` at :25, `resize_to_dimensions` at :50, `normalize_video_dimensions` at :219.
+6. `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/video/video_concat.py` — the six transitions at :380, :389, :414, :439, :461, :500; the `normalize_video_dimensions` call site at :325.
+7. `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/video/thumbnail.py` — `_cover_resize` at :118, the fourth copy of centre-crop-to-aspect.
+8. `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/tests/test_guard_video_util.py` — the 13-function characterization suite written for this refactor.
+9. `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/tests/test_video_transitions.py` — the 2-function transition suite, which asserts a file is written but never that a blend occurred.
+10. `/Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/util.py` — `ffmpeg_exe` at :26, whose resolution order prefers the pip-bundled GPL binary.
+11. `/Users/thorwhalen/Dropbox/py/proj/r/paces/paces/derivation.py` — `mixing.get_video_dimensions` at :694, :889, :923; the floor is declared at `/Users/thorwhalen/Dropbox/py/proj/r/paces/pyproject.toml:56-60`.
+12. `/Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/footage/assemble.py:269` and `/Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/visualize/canvas.py:222,239` — the source-size-free `force_original_aspect_ratio` form already in the fleet; `canvas.py:224` is the live `eq` (GPL-gated) usage.
+13. `/Users/thorwhalen/Dropbox/py/proj/r/burns/burns/_frame.py` — `even` at :32 and `_cover_crop_box` at :68, the third copy of this arithmetic; `/Users/thorwhalen/Dropbox/py/proj/r/burns/burns/rect.py:30` is the normalised `Rect` that `looks.Box` is deliberately not.
+14. `/Users/thorwhalen/Dropbox/py/proj/r/looks/looks/environment.py` — `probe`, `parse_licence`, `parse_filters`, `needs_gpl`; already the right join point for `filters_used`.
 15. [moviepy on PyPI](https://pypi.org/project/moviepy/) — installed 2.2.1 (dist metadata; `moviepy.__version__` reports 2.1.2), hard-requires `imageio_ffmpeg>=0.2.0`.
 16. [imageio-ffmpeg on PyPI](https://pypi.org/project/imageio-ffmpeg/) — installed 0.6.0, ships `ffmpeg-macos-aarch64-v7.1` built `--enable-gpl --enable-libx264`.
 17. [Pillow `ImageFilter.GaussianBlur`](https://pillow.readthedocs.io/en/stable/reference/ImageFilter.html#PIL.ImageFilter.GaussianBlur) — installed 11.3.0; radius is the standard deviation, implemented as extended box filters approximating a Gaussian.

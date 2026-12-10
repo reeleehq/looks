@@ -35,5 +35,5 @@ The real Que Calor chain is cv2-flatten → ffmpeg-`lut3d` → ffmpeg-posterise:
 
 ## REFERENCES
 
-1. `muvid/footage/assemble.py` module docstring — the invariant, its measurement, and the transition exception. Read 2026-09-02 at `$PP/t/muvid`.
-2. [thorwhalen/muvid#63](https://github.com/thorwhalen/muvid/issues/63) and its comment "A measured design constraint from building the first real look" — the per-clip parameter finding and the two ways out.
+1. `muvid/footage/assemble.py` module docstring — the invariant, its measurement, and the transition exception. Read 2026-09-02 at `$PP/r/muvid`.
+2. [reeleehq/muvid#63](https://github.com/reeleehq/muvid/issues/63) and its comment "A measured design constraint from building the first real look" — the per-clip parameter finding and the two ways out.

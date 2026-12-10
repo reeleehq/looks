@@ -1161,8 +1161,8 @@ Named explicitly, because an unverified claim asserted as fact would defeat the 
 ## REFERENCES
 
 1. [FFmpeg, `configure`, release/8.1](https://raw.githubusercontent.com/FFmpeg/FFmpeg/release/8.1/configure) — fetched 2026-09-02 (307,358 bytes). Licence resolution block, `die_license_disabled`, `EXTERNAL_LIBRARY_GPL_LIST`, and the 33 `*_filter_deps="…gpl…"` declarations. See also [FFmpeg Legal](https://ffmpeg.org/legal.html).
-2. [`an-dev-licensing` skill](https://github.com/thorwhalen/an) — `an` repo, `.claude/skills/an-dev-licensing/SKILL.md`. Rule 1 ("the chip is not evidence, in either direction"), Rule 2 (code / weights / editor are three separate licences), Rule 5 (enforce in code, not in prose).
-3. [reelee-web licence guard](https://github.com/thorwhalen/reelee-web) — `scripts/licenses/spdx.mjs`, `collect.mjs`, `collect.test.ts`. The permissive allowlist, the ordered text probes, the deliberate `BSD-4-Clause` exclusion, and the copyleft-vs-unknown split.
+2. [`an-dev-licensing` skill](https://github.com/reeleehq/an) — `an` repo, `.claude/skills/an-dev-licensing/SKILL.md`. Rule 1 ("the chip is not evidence, in either direction"), Rule 2 (code / weights / editor are three separate licences), Rule 5 (enforce in code, not in prose).
+3. [reelee-web licence guard](https://github.com/reeleehq/reelee-web) — `scripts/licenses/spdx.mjs`, `collect.mjs`, `collect.test.ts`. The permissive allowlist, the ordered text probes, the deliberate `BSD-4-Clause` exclusion, and the copyleft-vs-unknown split.
 4. [SPDX License List](https://spdx.org/licenses/) — **version 3.28.0, released 2026-02-20** (read 2026-09-02).
 5. [SPDX Specification](https://spdx.github.io/spdx-spec/) — licence expressions (`AND` / `OR` / `WITH`) and the `LicenseRef-*` mechanism for terms with no listed identifier.
 6. [REUSE Specification 3.3](https://reuse.software/spec-3.3/) — released 2024-11-14. `SPDX-License-Identifier` / `SPDX-FileCopyrightText`, `LICENSES/`, `REUSE.toml`, and the [REUSE tool](https://codeberg.org/fsfe/reuse-tool).
@@ -1172,8 +1172,8 @@ Named explicitly, because an unverified claim asserted as fact would defeat the 
 10. [frei0r, `include/frei0r.h`](https://raw.githubusercontent.com/dyne/frei0r/master/include/frei0r.h) — `f0r_plugin_info_t`; no licence field (read 2026-09-02).
 11. [frei0r, `COPYING`](https://raw.githubusercontent.com/dyne/frei0r/master/COPYING) — GNU GPL version 2, June 1991.
 12. [OpenFX, `include/ofxCore.h`](https://raw.githubusercontent.com/AcademySoftwareFoundation/openfx/main/include/ofxCore.h) — `SPDX-License-Identifier: BSD-3-Clause`; no licence or copyright property in the property set (read 2026-09-02).
-13. [thorwhalen/falaw#16](https://github.com/thorwhalen/falaw/issues/16) — the `(model, backend)` terms ledger; `unknown` is a refusal at plan time; `terms_context` passed by the caller, never read from a global; the Replicate `weights_licenses.md` precedent; and the ruling that the validated SPDX vocabulary is defined once.
-14. [`illustration/licensing.py`](https://github.com/thorwhalen/illustration) — `normalize_license`, and the invariant that normalisation may never drop a restriction token; `RIGHTS_FIELDS` and its three literal-pinned guard hops.
+13. [reeleehq/falaw#16](https://github.com/reeleehq/falaw/issues/16) — the `(model, backend)` terms ledger; `unknown` is a refusal at plan time; `terms_context` passed by the caller, never read from a global; the Replicate `weights_licenses.md` precedent; and the ruling that the validated SPDX vocabulary is defined once.
+14. [`illustration/licensing.py`](https://github.com/reeleehq/illustration) — `normalize_license`, and the invariant that normalisation may never drop a restriction token; `RIGHTS_FIELDS` and its three literal-pinned guard hops.
 15. [AnimeGANv2](https://github.com/TachibanaYoshino/AnimeGANv2) — "made freely available to academic and non-academic entities for non-commercial purposes"; commercial use requires a written authorisation letter (read 2026-09-02).
 16. [White-box Cartoonization](https://github.com/SystemErrorWang/White-box-Cartoonization) — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode); "Commercial application is prohibited" (read 2026-09-02).
 17. [`av` (PyAV)](https://pypi.org/project/av/) — 16.0.1 measured locally 2026-09-02: `License-Expression: BSD-3-Clause`; bundled `avcodec_license()` = "LGPL version 3 or later"; configuration enables `libx264`/`libx265` without `--enable-gpl`; `libavcodec` links both dylibs; both encoders constructible.
@@ -1181,7 +1181,7 @@ Named explicitly, because an unverified claim asserted as fact would defeat the 
 19. [`opencv-python`](https://pypi.org/project/opencv-python/) / [`opencv-contrib-python`](https://pypi.org/project/opencv-contrib-python/) — 4.12.0.88 and 4.13.0.92 measured locally 2026-09-02: `License: Apache 2.0` metadata, MIT in-wheel `LICENSE.txt`, and bundled `libx264`/`libx265` plus an ffmpeg 7.1.1_3 reporting `GPL version 3 or later`.
 20. [`ultralytics`](https://pypi.org/project/ultralytics/) — 8.4.75 measured locally 2026-09-02: ships the full GNU Affero General Public License v3 text.
 21. [x264](https://www.videolan.org/developers/x264.html) and [x265](https://www.x265.org/) — both GPL-2.0-or-later with a commercial alternative; the dual licensing is why §1.3 refuses to adjudicate `av`.
-22. `looks/KICKOFF.md` and thorwhalen/muvid#63 — the non-negotiables this note implements, and the measured Que Calor V2 design constraints.
+22. `looks/KICKOFF.md` and reeleehq/muvid#63 — the non-negotiables this note implements, and the measured Que Calor V2 design constraints.
 
 ---
 

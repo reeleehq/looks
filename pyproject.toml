@@ -18,9 +18,9 @@ dependencies = []
 
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/looks"
-Repository = "https://github.com/thorwhalen/looks"
-Documentation = "https://thorwhalen.github.io/looks"
+Homepage = "https://github.com/reeleehq/looks"
+Repository = "https://github.com/reeleehq/looks"
+Documentation = "https://reeleehq.github.io/looks"
 
 [project.scripts]
 looks = "looks.cli:main"

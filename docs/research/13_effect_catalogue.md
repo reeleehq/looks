@@ -1011,9 +1011,9 @@ For scale: `flatten` at the shipped mean-shift setting is ~67 ms/frame in-proces
 
 [2] [FFmpeg `release/8.1` `configure`](https://github.com/FFmpeg/FFmpeg/blob/release/8.1/configure) — fetched 2026-09-02, 8,840 lines. Source of the GPL-gated filter list (33 `*_filter_deps` entries naming `gpl`: `blackframe boxblur boxblur_opencl colormatrix cover_rect cropdetect delogo eq find_rect fspp histeq hqdn3d interlace kerndeint mcdeint mpdecimate mptestsrc nnedi owdenoise perspective phase pp7 pullup repeatfields sab signature smartblur spp stereo3d super2xsai tinterlace uspp vaguedenoiser`), of the fact that `bilateral`, `nlmeans`, `xfade`, `lut3d`, `haldclut`, `curves`, `colorlevels`, `noise`, `vignette`, `gblur`, `deband`, `colorize`, `monochrome`, `colortemperature`, `colorcorrect`, `colorcontrast`, `selectivecolor`, `exposure`, `pseudocolor`, `rgbashift`, `chromashift`, `blend`, `crop`, `pad` and `fade` carry **no** GPL dependency, and of `lensfun` being the only `version3` filter and none being `nonfree`.
 
-[3] [`muvid/visualize/visuals.py`](file:///Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/visualize/visuals.py) — the `VisualPlan` / `register_visual` shape `looks` extracts and generalises from audio→video to video→video.
+[3] [`muvid/visualize/visuals.py`](file:///Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/visualize/visuals.py) — the `VisualPlan` / `register_visual` shape `looks` extracts and generalises from audio→video to video→video.
 
-[4] [`nw` — `Transform`, `impl_version`, `transform_catalog()`, atomic store writes](file:///Users/thorwhalen/Dropbox/py/proj/t/nw/CLAUDE.md) — the registry and identity discipline the catalogue borrows, including "`impl_version` is a lock, not a receipt".
+[4] [`nw` — `Transform`, `impl_version`, `transform_catalog()`, atomic store writes](file:///Users/thorwhalen/Dropbox/py/proj/r/nw/CLAUDE.md) — the registry and identity discipline the catalogue borrows, including "`impl_version` is a lock, not a receipt".
 
 [5] [`~/Downloads/que_calor/work/style/mklut_b.py`](file:///Users/thorwhalen/Downloads/que_calor/work/style/mklut_b.py) — the shipped gradient-map generator, and the source of the ramp, the accent parameters, the flicker argument, and the "a LUT is per-pixel and stateless, so it cannot flicker" claim.
 
@@ -1035,9 +1035,9 @@ For scale: `flatten` at the shipped mean-shift setting is ~67 ms/frame in-proces
 
 [14] [Adobe Cube LUT Specification 1.0](https://kono.phpage.fr/images/9/94/Adobe-cube-lut-specification-1.0.pdf) — the `.cube` format. **Cited by name; not fetched in this session.** What is verified is that ffmpeg 8.1's `lut3d` reads the file this generator writes and that the output matches the shipped LUT byte for byte.
 
-[15] [`mixing/video/video_concat.py`](file:///Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/video/video_concat.py) and [`mixing/video/video_util.py`](file:///Users/thorwhalen/Dropbox/py/proj/t/mixing/mixing/video/video_util.py) — the six transitions, `SOCIAL_SIZES`, `resize_to_dimensions` and `normalize_video_dimensions` that families C and D inherit.
+[15] [`mixing/video/video_concat.py`](file:///Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/video/video_concat.py) and [`mixing/video/video_util.py`](file:///Users/thorwhalen/Dropbox/py/proj/r/mixing/mixing/video/video_util.py) — the six transitions, `SOCIAL_SIZES`, `resize_to_dimensions` and `normalize_video_dimensions` that families C and D inherit.
 
-[16] [`muvid/visualize/canvas.py`](file:///Users/thorwhalen/Dropbox/py/proj/t/muvid/muvid/visualize/canvas.py) line 224 — the live `eq=brightness=…:saturation=…` in `background_chain`: the federation's only use of a GPL-only ffmpeg filter, for a cosmetic dim, using an additive brightness offset.
+[16] [`muvid/visualize/canvas.py`](file:///Users/thorwhalen/Dropbox/py/proj/r/muvid/muvid/visualize/canvas.py) line 224 — the live `eq=brightness=…:saturation=…` in `background_chain`: the federation's only use of a GPL-only ffmpeg filter, for a cosmetic dim, using an additive brightness offset.
 
 [17] `looks` — `KICKOFF.md` — the non-negotiables, the two exclusions, the refactor order, and the two open questions §4 and §2 answer.
 
