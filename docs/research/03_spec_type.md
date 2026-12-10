@@ -1838,20 +1838,20 @@ One further caveat on the measurements: the `pyrMeanShiftFiltering` timings are 
 
 ## REFERENCES
 
-1. falaw — `Plan` / `CallPlan` / `plan_hash` / `plan_to_dict`. Local source: `$PP/t/falaw/falaw/plan.py`; canonicalisation in `$PP/t/falaw/falaw/canonical.py`.
-2. muvid — `VisualPlan`, `register_visual`, `resolve_visual`. Local source: `$PP/t/muvid/muvid/visualize/visuals.py`.
-3. burns — `BurnsPath`, `evaluate`, `to_dict` / `from_dict`, `SPEC_VERSION`. Local source: `$PP/t/burns/burns/path.py`.
-4. nw — `Transform` Protocol, `BaseTransform`, `register_transform`, `stamp_transform_identity`, `cache_key`, `DFLT_IMPL_VERSION`. Local source: `$PP/t/nw/nw/transforms/__init__.py`.
-5. lacing — `register_migration` / `migrate`, single-step chained body-schema migrations. Local source: `$PP/t/lacing/lacing/schema.py`.
-6. an — per-document-kind migration registry and the an#77 namespace-conflation lesson. Local source: `$PP/t/an/an/ir/migrate.py`.
-7. artful — "THE MIGRATION-REQUIRED RULE": the federation's carve-out from *clean shape over backward compatibility*, and `tests/test_body_schema_stability.py`. Local source: `$PP/t/artful/CLAUDE.md`.
+1. falaw — `Plan` / `CallPlan` / `plan_hash` / `plan_to_dict`. Local source: `$PP/r/falaw/falaw/plan.py`; canonicalisation in `$PP/r/falaw/falaw/canonical.py`.
+2. muvid — `VisualPlan`, `register_visual`, `resolve_visual`. Local source: `$PP/r/muvid/muvid/visualize/visuals.py`.
+3. burns — `BurnsPath`, `evaluate`, `to_dict` / `from_dict`, `SPEC_VERSION`. Local source: `$PP/r/burns/burns/path.py`.
+4. nw — `Transform` Protocol, `BaseTransform`, `register_transform`, `stamp_transform_identity`, `cache_key`, `DFLT_IMPL_VERSION`. Local source: `$PP/r/nw/nw/transforms/__init__.py`.
+5. lacing — `register_migration` / `migrate`, single-step chained body-schema migrations. Local source: `$PP/r/lacing/lacing/schema.py`.
+6. an — per-document-kind migration registry and the an#77 namespace-conflation lesson. Local source: `$PP/r/an/an/ir/migrate.py`.
+7. artful — "THE MIGRATION-REQUIRED RULE": the federation's carve-out from *clean shape over backward compatibility*, and `tests/test_body_schema_stability.py`. Local source: `$PP/r/artful/CLAUDE.md`.
 8. FFmpeg documentation — [Timeline editing](https://ffmpeg.org/ffmpeg-filters.html#Timeline-editing) and the filter list. Verified against the locally installed **ffmpeg 8.1**; the `T` flag is defined in `ffmpeg -filters`' own header.
 9. OpenCV — [`pyrMeanShiftFiltering`](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html#ga9fabdce9543bd602445f5db3827e4cc0), image-filtering module. Behaviour measured against `opencv-python-headless` **4.13.0.92**.
 10. Que Calor V2 stylizer — the validated chain and the per-source `MS_PARAMS` table. Local source: `~/Downloads/que_calor/work/style/render_v2c.py`, with `mklut.py` (the gradient-map LUT), `tonematch.py` (the L\* histogram match) and `stylize.py`.
-11. thorwhalen/muvid — [issue #63](https://github.com/thorwhalen/muvid/issues/63), the `looks` proposal and the comment recording the measured per-source flattening constraint.
-12. reelee — the unknown-cost / approval-gate rules, the estimate-twin "free door" mechanism, and the cassette-key lesson. Local source: `$PP/tt/reelee/CLAUDE.md`.
-13. reelee-web — "the licence TEXT is the authority; the `package.json` field is not", and the build-time notice generator that enforces it. Local source: `$PP/tt/reelee-web/CLAUDE.md`, `scripts/licenses/`.
-14. looks — the kickoff: non-negotiables, the two things to keep out, the measured Que Calor findings. Local source: `$PP/t/looks/KICKOFF.md`.
+11. reeleehq/muvid — [issue #63](https://github.com/reeleehq/muvid/issues/63), the `looks` proposal and the comment recording the measured per-source flattening constraint.
+12. reelee — the unknown-cost / approval-gate rules, the estimate-twin "free door" mechanism, and the cassette-key lesson. Local source: `$PP/r/reelee/CLAUDE.md`.
+13. reelee-web — "the licence TEXT is the authority; the `package.json` field is not", and the build-time notice generator that enforces it. Local source: `$PP/r/reelee-web/CLAUDE.md`, `scripts/licenses/`.
+14. looks — the kickoff: non-negotiables, the two things to keep out, the measured Que Calor findings. Local source: `$PP/r/looks/KICKOFF.md`.
 15. VideoLAN — [x264](https://www.videolan.org/developers/x264.html), GPL-2.0-or-later. Referenced for the §11 finding; the licence statement itself is **not** re-verified here.
 16. Python — [`dataclasses`](https://docs.python.org/3/library/dataclasses.html): `frozen`, `slots` (3.10+), `kw_only` (3.10+), `replace`. Verified working on 3.10.13.
 

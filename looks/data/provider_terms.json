@@ -599,12 +599,12 @@
         {
           "method": "inspect+strings",
           "command": "pip download --platform macosx_13_0_x86_64 opencv-python==4.12.0.88; unzip; ls cv2/.dylibs; strings libavutil.*.dylib | grep license; strings libavcodec.*.dylib | grep enable-",
-          "observed": "opencv_python-4.12.0.88-cp37-abi3-macosx_13_0_x86_64.whl bundles the same GPL ffmpeg as the arm64 wheel: cv2/.dylibs carries libx264.164.dylib and libx265.215.dylib, avutil_license() says 'GPL version 3 or later', configuration --enable-gpl --enable-version3 --enable-libx264 --enable-libx265. Independently corroborated in thorwhalen/paces#19.",
+          "observed": "opencv_python-4.12.0.88-cp37-abi3-macosx_13_0_x86_64.whl bundles the same GPL ffmpeg as the arm64 wheel: cv2/.dylibs carries libx264.164.dylib and libx265.215.dylib, avutil_license() says 'GPL version 3 or later', configuration --enable-gpl --enable-version3 --enable-libx264 --enable-libx265. Independently corroborated in reeleehq/paces#19.",
           "source_url": "https://pypi.org/project/opencv-python/4.12.0.88/",
           "observed_on": "2026-09-09"
         }
       ],
-      "note": "CORRECTS thorwhalen/looks#21: CLAUDE.md previously generalised the headless-only 'x86_64 has no FFmpeg' finding below to opencv-python at large. It never held for this version. Same open coupling question as the arm64 row, same UNKNOWN. The next row shows the answer is ALSO version-dependent on this one platform, which is why the realisation pins the exact version rather than just the platform."
+      "note": "CORRECTS reeleehq/looks#21: CLAUDE.md previously generalised the headless-only 'x86_64 has no FFmpeg' finding below to opencv-python at large. It never held for this version. Same open coupling question as the arm64 row, same UNKNOWN. The next row shows the answer is ALSO version-dependent on this one platform, which is why the realisation pins the exact version rather than just the platform."
     },
     {
       "provider": "opencv",

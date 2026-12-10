@@ -23,7 +23,7 @@ PyPI has ~8 ffmpeg wrappers. None of them is this. The two missing things:
 
 **It is an extraction, not greenfield.** `muvid/visualize/visuals.py` already has ~80% of the shape: a frozen `VisualPlan` (ffmpeg inputs + filter chains + output label), a `register_visual` open-closed registry, and an escape hatch for non-ffmpeg backends that return a rendered path. Generalise that from *audio→video* to *video→video*. Read it before designing anything.
 
-Background: **thorwhalen/muvid#63** is the proposal issue and has a long comment recording a measured design constraint (below). Read both.
+Background: **reeleehq/muvid#63** is the proposal issue and has a long comment recording a measured design constraint (below). Read both.
 
 ## Non-negotiables
 
@@ -61,7 +61,7 @@ Do this as a *deprecation-free* move — the group's prime directive is clean sh
 Use the `wads` scaffolding, not a hand-rolled `pyproject.toml`:
 
 ```bash
-python -c "from wads.populate import populate_pkg_dir; populate_pkg_dir('$PP/t/looks', description='A facade over video stylization: named effects with licence tiers', root_url='https://github.com/thorwhalen')"
+python -c "from wads.populate import populate_pkg_dir; populate_pkg_dir('$PP/r/looks', description='A facade over video stylization: named effects with licence tiers', root_url='https://github.com/thorwhalen')"
 ```
 
 Read `~/.claude/skills/python-project-structure/SKILL.md` and the `wads-migrate` skill first. The CI is driven entirely by `[tool.wads.ci]` in `pyproject.toml`.
@@ -71,14 +71,14 @@ Read `~/.claude/skills/python-project-structure/SKILL.md` and the `wads-migrate`
 **Before writing real code.** `looks` was verified free on 2026-09-02, but a name is only yours once published. Publish a stub at version `0.0.0`, confirm it appears, and only then invest.
 
 ```bash
-gh repo create thorwhalen/looks --public --source=. --remote=origin
-priv git_ops set-repo-secrets thorwhalen/looks   # ← BEFORE the first push, or CI 403s on publish
+gh repo create reeleehq/looks --public --source=. --remote=origin
+priv git_ops set-repo-secrets reeleehq/looks   # ← BEFORE the first push, or CI 403s on publish
 git add -A && git commit -m "looks: scaffolding" && git push -u origin main
 ```
 
-**`priv git_ops set-repo-secrets thorwhalen/looks` must run before you push.** A repo without `PYPI_PASSWORD` fails the publish step with a 403 and you discover it after the fact — this has bitten several packages in this fleet.
+**`priv git_ops set-repo-secrets reeleehq/looks` must run before you push.** A repo without `PYPI_PASSWORD` fails the publish step with a 403 and you discover it after the fact — this has bitten several packages in this fleet.
 
-Then watch it: `gh run watch` / `gh run list -R thorwhalen/looks`. Confirm `pip index versions looks` (or the PyPI JSON API) shows 0.0.0 before continuing.
+Then watch it: `gh run watch` / `gh run list -R reeleehq/looks`. Confirm `pip index versions looks` (or the PyPI JSON API) shows 0.0.0 before continuing.
 
 ## 3. Then: as soon as anything works, push and let CI publish
 

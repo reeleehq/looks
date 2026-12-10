@@ -678,7 +678,7 @@ The note's central finding is real, reproducible, worse than the metadata admits
 
 ---
 
-## Correction (2026-09-09, `thorwhalen/looks#21`)
+## Correction (2026-09-09, `reeleehq/looks#21`)
 
 **R3 — every macOS x86_64 measurement in this note, including the adversarial review's R1 and R2, is of `opencv-python-headless`, never of `opencv-python` itself. The two distributions do not agree on that platform, and a summary that drops "headless" is a false permission for `opencv-python`.**
 
@@ -694,6 +694,6 @@ opencv_python-5.0.0.93-cp37-abi3-macosx_14_0_x86_64.whl
   cv2/.dylibs: 11 dylibs (aom, avif, dav1d, deflate, OpenEXR/Imath, openjph, vmaf) — no FFmpeg, same set as headless
 ```
 
-So on macOS x86_64, `opencv-python` (non-headless) at 4.12.0.88 bundles the **same GPL-3.0-or-later ffmpeg as arm64** — R2's table is only true of `opencv_python_headless`, and its row would read `gpl`, not `permissive`, for the non-headless distribution at that version. The FFmpeg-free build this note documents for headless reached the non-headless distribution too, but not until somewhere between 4.12.0.88 and 5.0.0.93 (unmeasured; both are PyPI endpoints, nothing in between was downloaded). Independently corroborated for 4.12.0.88 in `thorwhalen/paces#19`.
+So on macOS x86_64, `opencv-python` (non-headless) at 4.12.0.88 bundles the **same GPL-3.0-or-later ffmpeg as arm64** — R2's table is only true of `opencv_python_headless`, and its row would read `gpl`, not `permissive`, for the non-headless distribution at that version. The FFmpeg-free build this note documents for headless reached the non-headless distribution too, but not until somewhere between 4.12.0.88 and 5.0.0.93 (unmeasured; both are PyPI endpoints, nothing in between was downloaded). Independently corroborated for 4.12.0.88 in `reeleehq/paces#19`.
 
 This does not change the note's central finding (arm64 is GPL, manylinux is LGPL) or its recommendations — it narrows exactly one cell of R2's table, which was mislabelled by distribution rather than by fact. `looks/data/provider_terms.json` now carries both measured `opencv-python` x86_64 rows, version-pinned, and `classify()` derives `UNKNOWN` for 4.12.0.88 (same open in-process-coupling question as arm64) and `PERMISSIVE` for 5.0.0.93.

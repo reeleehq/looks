@@ -340,53 +340,53 @@ L13 deserves the last word because it is the rule most likely to be violated by 
 
 [2] `av` workspace overview — `$PP/g/av/workspace_overview.md` (last truth-verified 2026-08-15): the big-picture diagram, the per-package state table, the "where does this go?" decision guide, the cross-cutting invariants, and the `xdol.Registry` convention.
 
-[3] `nw.transforms` — the `Transform` Protocol (`input_kinds` / `output_kind` / `is_batch` / `impl_version` / `params_model` / `generate_when`), `BaseTransform.execute`, `register_transform`'s validation, `stamp_transform_identity`, and `cache_key` (nw#54). Path: `$PP/t/nw/nw/transforms/__init__.py`. Repo: [thorwhalen/nw](https://github.com/thorwhalen/nw).
+[3] `nw.transforms` — the `Transform` Protocol (`input_kinds` / `output_kind` / `is_batch` / `impl_version` / `params_model` / `generate_when`), `BaseTransform.execute`, `register_transform`'s validation, `stamp_transform_identity`, and `cache_key` (nw#54). Path: `$PP/r/nw/nw/transforms/__init__.py`. Repo: [reeleehq/nw](https://github.com/reeleehq/nw).
 
-[4] `falaw.plan` — `CallPlan` / `Plan`, the cost properties, `key_extra` vs `metadata`. Path: `$PP/t/falaw/falaw/plan.py`. Repo: [thorwhalen/falaw](https://github.com/thorwhalen/falaw).
+[4] `falaw.plan` — `CallPlan` / `Plan`, the cost properties, `key_extra` vs `metadata`. Path: `$PP/r/falaw/falaw/plan.py`. Repo: [reeleehq/falaw](https://github.com/reeleehq/falaw).
 
-[5] `falaw.backends` — the execution-backend registry, the `BackendExecutor` contract, and the "nothing above `falaw.Plan` may know a specific backend exists" rule. Path: `$PP/t/falaw/falaw/backends.py`.
+[5] `falaw.backends` — the execution-backend registry, the `BackendExecutor` contract, and the "nothing above `falaw.Plan` may know a specific backend exists" rule. Path: `$PP/r/falaw/falaw/backends.py`.
 
-[6] `burns.backends` — `RenderBackend` Protocol, `pillow_backend`, `RENDER_BACKENDS`, `register_backend`, and the docstring naming "an FFmpeg `zoompan` fast-path" as the intended second backend. Path: `$PP/t/burns/burns/backends.py`. Repo: [thorwhalen/burns](https://github.com/thorwhalen/burns).
+[6] `burns.backends` — `RenderBackend` Protocol, `pillow_backend`, `RENDER_BACKENDS`, `register_backend`, and the docstring naming "an FFmpeg `zoompan` fast-path" as the intended second backend. Path: `$PP/r/burns/burns/backends.py`. Repo: [reeleehq/burns](https://github.com/reeleehq/burns).
 
-[7] `burns.path` — `BurnsPath`, `evaluate(t) -> Rect`, keyframes, easing composed over geometry, `SPEC_VERSION`. Path: `$PP/t/burns/burns/path.py`.
+[7] `burns.path` — `BurnsPath`, `evaluate(t) -> Rect`, keyframes, easing composed over geometry, `SPEC_VERSION`. Path: `$PP/r/burns/burns/path.py`.
 
-[8] `muvid.visualize.visuals` — `VisualContext`, `VisualPlan`, `register_visual`, `resolve_visual` and the rendered-path escape hatch. Path: `$PP/t/muvid/muvid/visualize/visuals.py`. Repo: [thorwhalen/muvid](https://github.com/thorwhalen/muvid).
+[8] `muvid.visualize.visuals` — `VisualContext`, `VisualPlan`, `register_visual`, `resolve_visual` and the rendered-path escape hatch. Path: `$PP/r/muvid/muvid/visualize/visuals.py`. Repo: [reeleehq/muvid](https://github.com/reeleehq/muvid).
 
-[9] `muvid.footage.assemble` — the bounded-memory invariant (three stages, O(1) in cut count, the 30-cut/2.3 GB OOM history), `_crop_filter`, and `_render_part`'s single-input `-vf` string. Path: `$PP/t/muvid/muvid/footage/assemble.py`.
+[9] `muvid.footage.assemble` — the bounded-memory invariant (three stages, O(1) in cut count, the 30-cut/2.3 GB OOM history), `_crop_filter`, and `_render_part`'s single-input `-vf` string. Path: `$PP/r/muvid/muvid/footage/assemble.py`.
 
-[10] `muvid.footage.edl` — `CropWindow` (adopting `burns.Rect`'s convention deliberately), `Transition`, `TRANSITION_CURVES`, `AssemblyCut`. Path: `$PP/t/muvid/muvid/footage/edl.py`.
+[10] `muvid.footage.edl` — `CropWindow` (adopting `burns.Rect`'s convention deliberately), `Transition`, `TRANSITION_CURVES`, `AssemblyCut`. Path: `$PP/r/muvid/muvid/footage/edl.py`.
 
-[11] `mixing.video.video_util` — `SOCIAL_SIZES`, `get_video_dimensions`, `resize_to_dimensions`, `normalize_video_dimensions`; moviepy imports at module top. Path: `$PP/t/mixing/mixing/video/video_util.py`. Repo: [thorwhalen/mixing](https://github.com/thorwhalen/mixing).
+[11] `mixing.video.video_util` — `SOCIAL_SIZES`, `get_video_dimensions`, `resize_to_dimensions`, `normalize_video_dimensions`; moviepy imports at module top. Path: `$PP/r/mixing/mixing/video/video_util.py`. Repo: [reeleehq/mixing](https://github.com/reeleehq/mixing).
 
-[12] `mixing.util.ffmpeg_exe` — resolution order `imageio_ffmpeg.get_ffmpeg_exe()` → `shutil.which("ffmpeg")`. Path: `$PP/t/mixing/mixing/util.py`.
+[12] `mixing.util.ffmpeg_exe` — resolution order `imageio_ffmpeg.get_ffmpeg_exe()` → `shutil.which("ffmpeg")`. Path: `$PP/r/mixing/mixing/util.py`.
 
-[13] `paces` — `derivation.py` (three `mixing.get_video_dimensions` call sites at lines 694, 889, 923; the `bundled_ffmpeg` / `system_ffmpeg` readiness check) and `pyproject.toml`'s `[media]` extra pinning `mixing>=0.0.39` for "path-accepting `get_video_dimensions`". Path: `$PP/t/paces/`. Repo: [thorwhalen/paces](https://github.com/thorwhalen/paces).
+[13] `paces` — `derivation.py` (three `mixing.get_video_dimensions` call sites at lines 694, 889, 923; the `bundled_ffmpeg` / `system_ffmpeg` readiness check) and `pyproject.toml`'s `[media]` extra pinning `mixing>=0.0.39` for "path-accepting `get_video_dimensions`". Path: `$PP/r/paces/`. Repo: [reeleehq/paces](https://github.com/reeleehq/paces).
 
-[14] `illustration.video` — the adapter precedent: renders through `burns` directly and states why it must not route through `walkthru`'s reelee render target (an `illustration → reelee → illustration` cycle). Path: `$PP/t/illustration/illustration/video.py`. Repo: [thorwhalen/illustration](https://github.com/thorwhalen/illustration).
+[14] `illustration.video` — the adapter precedent: renders through `burns` directly and states why it must not route through `walkthru`'s reelee render target (an `illustration → reelee → illustration` cycle). Path: `$PP/r/illustration/illustration/video.py`. Repo: [reeleehq/illustration](https://github.com/reeleehq/illustration).
 
-[15] `braidio` — the local-render Transform reference implementation: `transforms/_segment.py` (zero-call `Plan` + `cache_key` skeleton) and `transforms/_common.py::cached_output` ("one convention, not one per genre"). Path: `$PP/t/braidio/braidio/`. Repo: [thorwhalen/braidio](https://github.com/thorwhalen/braidio).
+[15] `braidio` — the local-render Transform reference implementation: `transforms/_segment.py` (zero-call `Plan` + `cache_key` skeleton) and `transforms/_common.py::cached_output` ("one convention, not one per genre"). Path: `$PP/r/braidio/braidio/`. Repo: [reeleehq/braidio](https://github.com/reeleehq/braidio).
 
-[16] `reelee.transforms.panel_to_clip` — `panel_to_clip.kenburns`, a shipped burns-backed local-render Transform ("No fal call, no cost"). Path: `$PP/tt/reelee/reelee/transforms/panel_to_clip.py`. Repo: [thorwhalen/reelee](https://github.com/thorwhalen/reelee).
+[16] `reelee.transforms.panel_to_clip` — `panel_to_clip.kenburns`, a shipped burns-backed local-render Transform ("No fal call, no cost"). Path: `$PP/r/reelee/reelee/transforms/panel_to_clip.py`. Repo: [reeleehq/reelee](https://github.com/reeleehq/reelee).
 
-[17] `looks` research note 02 — *Local ecosystem prior art*. The fleet sweep, the PORT/EXTRACT/CONSUME/LEAVE verdicts, the `escape_filter_value` and `require_filter` findings, the `zoompan`-has-no-`t` measurement, and the interpreter trap. Path: `$PP/t/looks/docs/research/02_prior_art_fleet.md`.
+[17] `looks` research note 02 — *Local ecosystem prior art*. The fleet sweep, the PORT/EXTRACT/CONSUME/LEAVE verdicts, the `escape_filter_value` and `require_filter` findings, the `zoompan`-has-no-`t` measurement, and the interpreter trap. Path: `$PP/r/looks/docs/research/02_prior_art_fleet.md`.
 
-[18] `looks` research note 03 — *The core type design*. `Effect` / `Look` / `ImplRef` / `Step` / `LookPlan` / `Ref`, the tier-declared-by-implementation rule, the CPU-seconds cost unit and its measured values (7.25 and 21.14 CPU-s per output-second). Path: `$PP/t/looks/docs/research/03_spec_type.md`.
+[18] `looks` research note 03 — *The core type design*. `Effect` / `Look` / `ImplRef` / `Step` / `LookPlan` / `Ref`, the tier-declared-by-implementation rule, the CPU-seconds cost unit and its measured values (7.25 and 21.14 CPU-s per output-second). Path: `$PP/r/looks/docs/research/03_spec_type.md`.
 
-[19] `looks` research note 05 — *Compilation semantics, colour correctness and the backend seam*. Rule C1 (no container input index), the `-vf`-can-branch correction, the two-independent-colour-tags measurement, the raw-frame pipe cost, and the quantise-before-resample ordering rule. Path: `$PP/t/looks/docs/research/05_compilation_and_backends.md`.
+[19] `looks` research note 05 — *Compilation semantics, colour correctness and the backend seam*. Rule C1 (no container input index), the `-vf`-can-branch correction, the two-independent-colour-tags measurement, the raw-frame pipe cost, and the quantise-before-resample ordering rule. Path: `$PP/r/looks/docs/research/05_compilation_and_backends.md`.
 
-[20] `looks` research note 06 — *The licence-tier taxonomy*. The four axes, the resolved-not-declared tier, the 32 GPL-only ffmpeg 8.1 filters including `eq`, and the `opencv-contrib-python` metadata contradiction. Path: `$PP/t/looks/docs/research/06_licence_tiers.md`.
+[20] `looks` research note 06 — *The licence-tier taxonomy*. The four axes, the resolved-not-declared tier, the 32 GPL-only ffmpeg 8.1 filters including `eq`, and the `opencv-contrib-python` metadata contradiction. Path: `$PP/r/looks/docs/research/06_licence_tiers.md`.
 
-[21] `looks` — `KICKOFF.md` (the mandate, the non-negotiables, the measured Que Calor findings, the mixing refactor order, the two owner questions) and `pyproject.toml` (version 0.0.1, `dependencies = []`). Path: `$PP/t/looks/`. Repo: [thorwhalen/looks](https://github.com/thorwhalen/looks).
+[21] `looks` — `KICKOFF.md` (the mandate, the non-negotiables, the measured Que Calor findings, the mixing refactor order, the two owner questions) and `pyproject.toml` (version 0.0.1, `dependencies = []`). Path: `$PP/r/looks/`. Repo: [reeleehq/looks](https://github.com/reeleehq/looks).
 
-[22] thorwhalen/nw issue #29 — [*Decide, before the first third party arrives: does the Transform registry accept third-party registrations?*](https://github.com/thorwhalen/nw/issues/29). Open as of 2026-09-02; source of the ComfyUI registry licence-metadata measurements and the "validated enum, enforced at publish time" rule.
+[22] reeleehq/nw issue #29 — [*Decide, before the first third party arrives: does the Transform registry accept third-party registrations?*](https://github.com/reeleehq/nw/issues/29). Open as of 2026-09-02; source of the ComfyUI registry licence-metadata measurements and the "validated enum, enforced at publish time" rule.
 
-[23] thorwhalen/muvid issue #66 — [*Edit request from the design partner: double the punch-in moments and the cutting speed — and the footage path has no in-shot zoom*](https://github.com/thorwhalen/muvid/issues/66). Filed 2 September 2026; open. The first named customer for a geometry-over-time effect in the footage path.
+[23] reeleehq/muvid issue #66 — [*Edit request from the design partner: double the punch-in moments and the cutting speed — and the footage path has no in-shot zoom*](https://github.com/reeleehq/muvid/issues/66). Filed 2 September 2026; open. The first named customer for a geometry-over-time effect in the footage path.
 
-[24] `artful` — `CLAUDE.md`'s "THE MIGRATION-REQUIRED RULE": body-schema URIs are the federation's carve-out from "clean shape over backward compatibility". Path: `$PP/t/artful/CLAUDE.md`. Repo: [thorwhalen/artful](https://github.com/thorwhalen/artful).
+[24] `artful` — `CLAUDE.md`'s "THE MIGRATION-REQUIRED RULE": body-schema URIs are the federation's carve-out from "clean shape over backward compatibility". Path: `$PP/r/artful/CLAUDE.md`. Repo: [reeleehq/artful](https://github.com/reeleehq/artful).
 
-[25] `muvid.genre` — the `music-visualizer` nw Genre: import-safe, no Transforms, Templates carrying opaque `params={"visual": …}` that muvid resolves at render time. Path: `$PP/t/muvid/muvid/genre.py`.
+[25] `muvid.genre` — the `music-visualizer` nw Genre: import-safe, no Transforms, Templates carrying opaque `params={"visual": …}` that muvid resolves at render time. Path: `$PP/r/muvid/muvid/genre.py`.
 
-[26] thorwhalen/muvid issue #63 — [*Video stylization: propose a new facade package (`looks`)*](https://github.com/thorwhalen/muvid/issues/63). The proposal issue; open as of 2026-09-02.
+[26] reeleehq/muvid issue #63 — [*Video stylization: propose a new facade package (`looks`)*](https://github.com/reeleehq/muvid/issues/63). The proposal issue; open as of 2026-09-02.
 
 [27] [FFmpeg](https://ffmpeg.org/) — versions observed on this machine on 2026-09-02: homebrew `8.1_1` on `PATH` (`--enable-gpl --enable-version3`, no `--enable-libzimg`, 481 filters) and the binary bundled by [imageio-ffmpeg 0.6.0](https://pypi.org/project/imageio-ffmpeg/) (`ffmpeg-macos-aarch64-v7.1`: `--enable-gpl`, no `--enable-version3`, `--enable-libzimg`, 484 filters).
 
