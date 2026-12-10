@@ -104,7 +104,7 @@ Building. Shipped so far:
 
 **548 tests.** They compose — `looks/tests/test_integration.py` walks the whole stack through the public surface: probe the environment, check the chain against the default ceiling, place a vertical clip into 16:9, verify the look cannot flicker, measure at source and post-effect, and confirm the two are correctly *incomparable*.
 
-Next: the registry, the compiler, and the effect catalogue — see [looks#2](https://github.com/thorwhalen/looks/issues/2).
+Next: the registry, the compiler, and the effect catalogue — see [looks#2](https://github.com/reeleehq/looks/issues/2).
 
 The design of record is [`docs/decisions_and_rationale.md`](), backed by the research notes in [`docs/research/`]() — thirteen investigations, each adversarially reviewed by a second reader who re-ran every command rather than taking it on trust. That review found a **false permission** in the first version of the gate table (five filters are GPL-gated *indirectly*, through `EXTERNAL_LIBRARY_GPL_LIST`, with no `gpl` token on their own line), which is the kind of error this package exists to prevent and is therefore worth reading about.
 

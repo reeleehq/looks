@@ -1,4 +1,4 @@
-> built 2026-12-08 14:13 UTC from 18c5b13 (main) · looks 0.0.46. Details: build_info.json
+> built 2026-12-10 17:54 UTC from 12fce45 (main) · looks 0.0.47. Details: build_info.json
 
 # index.html.md
 
@@ -108,7 +108,7 @@ Building. Shipped so far:
 
 **548 tests.** They compose — `looks/tests/test_integration.py` walks the whole stack through the public surface: probe the environment, check the chain against the default ceiling, place a vertical clip into 16:9, verify the look cannot flicker, measure at source and post-effect, and confirm the two are correctly *incomparable*.
 
-Next: the registry, the compiler, and the effect catalogue — see [looks#2](https://github.com/thorwhalen/looks/issues/2).
+Next: the registry, the compiler, and the effect catalogue — see [looks#2](https://github.com/reeleehq/looks/issues/2).
 
 The design of record is [`docs/decisions_and_rationale.md`](), backed by the research notes in [`docs/research/`]() — thirteen investigations, each adversarially reviewed by a second reader who re-ran every command rather than taking it on trust. That review found a **false permission** in the first version of the gate table (five filters are GPL-gated *indirectly*, through `EXTERNAL_LIBRARY_GPL_LIST`, with no `gpl` token on their own line), which is the kind of error this package exists to prevent and is therefore worth reading about.
 
@@ -12206,18 +12206,16 @@ frames...
 
 # About this build
 
-This documentation was built on **2026-12-08 14:13 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/18c5b13a32085dcad5bb56a8495d4093221f089e"><code>18c5b13</code></a> on branch <code>main</code>, for **looks 0.0.46** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 17:54 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/12fce45d88514eefc7c0d2ccde1a287150786be9"><code>12fce45</code></a> on branch <code>main</code>, for **looks 0.0.47** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.46) is behind the latest release on PyPI (0.0.47): `pip install looks` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/looks/commit/18c5b13a32085dcad5bb56a8495d4093221f089e"><code>18c5b13a32085dcad5bb56a8495d4093221f089e</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/looks/commit/12fce45d88514eefc7c0d2ccde1a287150786be9"><code>12fce45d88514eefc7c0d2ccde1a287150786be9</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12228,9 +12226,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/looks</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/48077674671">48077674671</a>       |
+| Run          | <a href="https://github.com/reeleehq/looks/actions/runs/48607515582">48607515582</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>18c5b13a32085dcad5bb56a8495d4093221f089e</code> (in the history of the built commit) |
+| Event commit | <code>12fce45d88514eefc7c0d2ccde1a287150786be9</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12255,13 +12253,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/looks/0.0.47/">0.0.47</a>, newer than the documented version (0.0.46).
+Latest release: <a href="https://pypi.org/project/looks/0.0.47/">0.0.47</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout 18c5b13a32085dcad5bb56a8495d4093221f089e
+git checkout 12fce45d88514eefc7c0d2ccde1a287150786be9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
@@ -12283,16 +12281,16 @@ machine-readable copies of this documentation.
 
 Files agents read before working in this repository.
 
-- [`CLAUDE.md`](https://github.com/thorwhalen/looks/tree/HEAD/CLAUDE.md): read by Claude Code
+- [`CLAUDE.md`](https://github.com/reeleehq/looks/tree/HEAD/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/looks/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`looks.md`](https://thorwhalen.github.io/looks/looks.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/looks/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`looks.md`](https://reeleehq.github.io/looks/looks.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/looks/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/looks/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md
