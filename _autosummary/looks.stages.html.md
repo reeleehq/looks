@@ -84,7 +84,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 A Look puts an effect in a stage the catalogue measured as wrong.
 
-### looks.stages.check_stage_order(effects, , stages={'colorbalance': Stage.GRADE, 'contrast': Stage.GRADE, 'curves': Stage.GRADE, 'fill': Stage.GEOMETRY, 'fit': Stage.GEOMETRY, 'flatten': Stage.FLATTEN, 'gamma': Stage.GRADE, 'gradient_map': Stage.LOOK, 'grain': Stage.GRAIN, 'halation': Stage.OPTICAL, 'levels': Stage.GRADE, 'lut3d': Stage.LOOK, 'motion': Stage.GEOMETRY, 'posterize': Stage.LOOK, 'saturation': Stage.GRADE, 'stretch': Stage.GEOMETRY, 'vignette': Stage.OPTICAL}, resampling=frozenset({'blur', 'fill', 'fit', 'gate_weave', 'gradient_map', 'lut3d', 'motion', 'region', 'ripple', 'sharpen', 'stretch'}), quantiser='posterize')
+### looks.stages.check_stage_order(effects, `*`, stages={'colorbalance': Stage.GRADE, 'contrast': Stage.GRADE, 'curves': Stage.GRADE, 'fill': Stage.GEOMETRY, 'fit': Stage.GEOMETRY, 'flatten': Stage.FLATTEN, 'gamma': Stage.GRADE, 'gradient_map': Stage.LOOK, 'grain': Stage.GRAIN, 'halation': Stage.OPTICAL, 'levels': Stage.GRADE, 'lut3d': Stage.LOOK, 'motion': Stage.GEOMETRY, 'posterize': Stage.LOOK, 'saturation': Stage.GRADE, 'stretch': Stage.GEOMETRY, 'vignette': Stage.OPTICAL}, resampling=frozenset({'blur', 'fill', 'fit', 'gate_weave', 'gradient_map', 'lut3d', 'motion', 'region', 'ripple', 'sharpen', 'stretch'}), quantiser='posterize')
 
 Describe each departure from the canonical order; empty when there is none.
 

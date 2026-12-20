@@ -191,7 +191,7 @@ again against a different set.
 ({'scale': 0.75}, {'scale': 0.5})
 ```
 
-### looks.across.solve_across(candidates, , statistic='sharpness', objective='min_spread', dispersion='full_range', drop=0)
+### looks.across.solve_across(candidates, `*`, statistic='sharpness', objective='min_spread', dispersion='full_range', drop=0)
 
 One parameter value per clip, so the set’s measurements sit close together.
 

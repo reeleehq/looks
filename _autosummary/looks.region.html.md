@@ -65,7 +65,7 @@ inside ffmpeg’s expression nesting limit however many frames), with `1`
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.region.region_schedule(regions, , pad=0.0, min_size=0.0, union_s=0.0, max_gap_s=0.25)
+### looks.region.region_schedule(regions, `*`, pad=0.0, min_size=0.0, union_s=0.0, max_gap_s=0.25)
 
 `(start, end, (x0, y0, x1, y1))` per sample, boxes clipped to the frame.
 

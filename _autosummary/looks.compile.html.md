@@ -82,7 +82,7 @@ Bases: [`SpecError`](looks.spec.html.md#looks.spec.SpecError)
 
 A stored plan that may not be run as it stands. Never a warning.
 
-### looks.compile.audit(plan, , policy=None, registry=None)
+### looks.compile.audit(plan, `*`, policy=None, registry=None)
 
 Re-check a plan against its own declared ceiling. Raises, or returns None.
 
@@ -109,7 +109,7 @@ refresh.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### looks.compile.check_effect_params(effect, registry=EffectRegistry(name='looks', effects=22, implementations=25), , pix_fmt=None)
+### looks.compile.check_effect_params(effect, registry=EffectRegistry(name='looks', effects=22, implementations=25), `*`, pix_fmt=None)
 
 Refuse parameters no implementation of this effect could honour.
 
@@ -138,7 +138,7 @@ exists to prevent.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`LookPlan`](looks.spec.html.md#looks.spec.LookPlan), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### looks.compile.compile_look(look, , clip=None, env=None, policy=None, probe={}, registry=None, assume_color_space=None)
+### looks.compile.compile_look(look, `*`, clip=None, env=None, policy=None, probe={}, registry=None, assume_color_space=None)
 
 Compile a Look into a plan. No process is started and no file is written.
 

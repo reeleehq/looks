@@ -314,7 +314,7 @@ licence tier follows, applied to the other guarantee this package makes.
 * **Return type:**
   [`DependencyReport`](#looks.frame_dependency.DependencyReport)
 
-### looks.frame_dependency.classify(chain, , ffprobe='ffprobe', timeout=120.0)
+### looks.frame_dependency.classify(chain, `*`, ffprobe='ffprobe', timeout=120.0)
 
 Measure what `chain` depends on.
 

@@ -315,7 +315,7 @@ Build from `(L*, '#RRGGBB')` pairs.
 * **Return type:**
   [`Ramp`](#looks.lut.Ramp)
 
-#### *classmethod* neutral(, stops=32)
+#### *classmethod* neutral(`*`, stops=32)
 
 A ramp that is a true identity on greys.
 
@@ -364,7 +364,7 @@ Lightness of the darkest stop below which [`gradient_map()`](#looks.lut.gradient
 measured reference’s own floor was L\* 8.22; a ramp reaching L\* 3.6 crushed
 16.2% of pixels into the bottom bin where the reference had 0.3%.
 
-### looks.lut.cube_key(spec, , size=33, title='looks_gradient_map')
+### looks.lut.cube_key(spec, `*`, size=33, title='looks_gradient_map')
 
 A content hash of everything that determines the file’s bytes.
 
@@ -387,7 +387,7 @@ False
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.lut.cube_text(spec, , size=33, title='looks_gradient_map')
+### looks.lut.cube_text(spec, `*`, size=33, title='looks_gradient_map')
 
 Render an Iridas `.cube` for `spec`, as text.
 
@@ -426,7 +426,7 @@ luminance.
 0.532
 ```
 
-### looks.lut.gradient_map(ramp, , accent=None, contrast=1.0, lift=0.0)
+### looks.lut.gradient_map(ramp, `*`, accent=None, contrast=1.0, lift=0.0)
 
 Build a [`GradientMap`](#looks.lut.GradientMap), warning about a ramp that reaches black.
 
@@ -567,7 +567,7 @@ The sRGB electro-optical transfer function.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### looks.lut.write_cube(spec, path, , size=33, title='looks_gradient_map')
+### looks.lut.write_cube(spec, path, `*`, size=33, title='looks_gradient_map')
 
 Write the `.cube` for `spec` to `path` and return it.
 

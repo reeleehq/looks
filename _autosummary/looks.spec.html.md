@@ -92,7 +92,7 @@ False
 | [`SpecError`](#looks.spec.SpecError)           | A Look or a plan that cannot mean what it says.                                                            |
 | [`UnresolvedParameter`](#looks.spec.UnresolvedParameter) | A [`Ref`](#looks.spec.Ref) the probe did not answer, and which has no default. |
 
-### *class* looks.spec.ClipSpec(, width, height, fps, duration_s=None, pix_fmt=None, color_range=None, color_space=None, sar=None, origin_s=None, color_assumed=False)
+### *class* looks.spec.ClipSpec(`*`, width, height, fps, duration_s=None, pix_fmt=None, color_range=None, color_space=None, sar=None, origin_s=None, color_assumed=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -178,7 +178,7 @@ it, so a mutable default lets [`look_hash()`](#looks.spec.look_hash) change afte
 built, hashed and stored — and makes the objects unhashable despite the
 decorator generating `__hash__`.
 
-### *class* looks.spec.Effect(, name, params=FrozenMap(), at=None, impl=None, backend=None, metadata=FrozenMap())
+### *class* looks.spec.Effect(`*`, name, params=FrozenMap(), at=None, impl=None, backend=None, metadata=FrozenMap())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -224,7 +224,7 @@ A copy with every [`Ref`](#looks.spec.Ref) replaced, or raise.
 * **Return type:**
   [`Effect`](#looks.spec.Effect)
 
-### *class* looks.spec.ImplRef(, effect, impl, backend, terms, requires_filters=(), impl_version='1', timeline=True, time_varying=None, rgb_only=None, preference=0)
+### *class* looks.spec.ImplRef(`*`, effect, impl, backend, terms, requires_filters=(), impl_version='1', timeline=True, time_varying=None, rgb_only=None, preference=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -535,7 +535,7 @@ True
 
 Whether absence from the probe is tolerable.
 
-#### resolve(probe, , where='')
+#### resolve(probe, `*`, where='')
 
 The value for this Ref, or raise.
 
@@ -601,7 +601,7 @@ Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exceptio
 
 A Look or a plan that cannot mean what it says.
 
-### *class* looks.spec.Step(, effect, impl, tier, params=FrozenMap(), at=None, payload=FrozenMap(), cpu_seconds=None, metadata=FrozenMap())
+### *class* looks.spec.Step(`*`, effect, impl, tier, params=FrozenMap(), at=None, payload=FrozenMap(), cpu_seconds=None, metadata=FrozenMap())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -792,7 +792,7 @@ looks.spec.SpecError: source_digest must be a content digest...
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.spec.plan_from_dict(d, , impls)
+### looks.spec.plan_from_dict(d, `*`, impls)
 
 Rebuild a plan, given the implementations its steps name.
 

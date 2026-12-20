@@ -271,7 +271,7 @@ Bases: [`MeasurementError`](#looks.MeasurementError)
 
 A set-relative question that cannot be answered as asked.
 
-### *class* looks.Assessment(, terms, tier, verdict, reasons=(), advisories=(), parts=())
+### *class* looks.Assessment(`*`, terms, tier, verdict, reasons=(), advisories=(), parts=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -363,7 +363,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The value one clip was given, and the measurement that justifies it.
 
-### *class* looks.ClipSpec(, width, height, fps, duration_s=None, pix_fmt=None, color_range=None, color_space=None, sar=None, origin_s=None, color_assumed=False)
+### *class* looks.ClipSpec(`*`, width, height, fps, duration_s=None, pix_fmt=None, color_range=None, color_space=None, sar=None, origin_s=None, color_assumed=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -707,7 +707,7 @@ Why, when something could not be measured.
 
 Whether the chain can flicker; `None` while the dependency is undetermined.
 
-### *class* looks.Effect(, name, params=FrozenMap(), at=None, impl=None, backend=None, metadata=FrozenMap())
+### *class* looks.Effect(`*`, name, params=FrozenMap(), at=None, impl=None, backend=None, metadata=FrozenMap())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -796,7 +796,7 @@ available is not the same as asking for something:
 ()
 ```
 
-#### check_params(effect, params, , pix_fmt=None)
+#### check_params(effect, params, `*`, pix_fmt=None)
 
 Refuse parameters this registry’s schema for `effect` rejects.
 
@@ -875,7 +875,7 @@ Was this implementation registered as keeping the arriving bit depth?
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### register(impl, compiler, , cost=None, tags=(), known_filters=None, keeps_depth=False)
+#### register(impl, compiler, `*`, cost=None, tags=(), known_filters=None, keeps_depth=False)
 
 Record an implementation. Returns it, so this reads well inline.
 
@@ -1167,7 +1167,7 @@ Bases: [`RegistryError`](looks.registry.html.md#looks.registry.RegistryError)
 
 That key is taken. Last-write-wins would change what a stored plan runs.
 
-### *class* looks.ImplRef(, effect, impl, backend, terms, requires_filters=(), impl_version='1', timeline=True, time_varying=None, rgb_only=None, preference=0)
+### *class* looks.ImplRef(`*`, effect, impl, backend, terms, requires_filters=(), impl_version='1', timeline=True, time_varying=None, rgb_only=None, preference=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1591,7 +1591,7 @@ Bases: [`SpecError`](looks.spec.html.md#looks.spec.SpecError)
 
 A stored plan that may not be run as it stands. Never a warning.
 
-### *class* looks.Policy(, max_tier=Tier.COPYLEFT_TOOL, allow_field_restricted=frozenset({}), order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED))
+### *class* looks.Policy(`*`, max_tier=Tier.COPYLEFT_TOOL, allow_field_restricted=frozenset({}), order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1705,7 +1705,7 @@ Build from `(L*, '#RRGGBB')` pairs.
 * **Return type:**
   [`Ramp`](looks.lut.html.md#looks.lut.Ramp)
 
-#### *classmethod* neutral(, stops=32)
+#### *classmethod* neutral(`*`, stops=32)
 
 A ramp that is a true identity on greys.
 
@@ -1776,7 +1776,7 @@ True
 
 Whether absence from the probe is tolerable.
 
-#### resolve(probe, , where='')
+#### resolve(probe, `*`, where='')
 
 The value for this Ref, or raise.
 
@@ -1900,7 +1900,7 @@ looks.transition.TransitionError: not a Transition document...
 
 The cross-fade the host runs between the two shots.
 
-#### effect(, offset)
+#### effect(`*`, offset)
 
 The warp, for the stream that holds both shots across the window.
 
@@ -2041,7 +2041,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 A Look puts an effect in a stage the catalogue measured as wrong.
 
-### *class* looks.Step(, effect, impl, tier, params=FrozenMap(), at=None, payload=FrozenMap(), cpu_seconds=None, metadata=FrozenMap())
+### *class* looks.Step(`*`, effect, impl, tier, params=FrozenMap(), at=None, payload=FrozenMap(), cpu_seconds=None, metadata=FrozenMap())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -2134,7 +2134,7 @@ The field is `target` and **not** `intent="style"|"grade"`: a colour
 conform is a *normalisation* whose target is external and fixed, and under a
 style/grade wording it would have to be mislabelled.
 
-### *class* looks.Terms(, provider, realisation, spdx, coupling, component='code', conveyance=Conveyance.UNKNOWN, field_of_use=FieldOfUse.UNKNOWN, reach=None, patents=(), conditions=(), prohibition=None, contradiction=None, verified=True, evidence=(), note='')
+### *class* looks.Terms(`*`, provider, realisation, spdx, coupling, component='code', conveyance=Conveyance.UNKNOWN, field_of_use=FieldOfUse.UNKNOWN, reach=None, patents=(), conditions=(), prohibition=None, contradiction=None, verified=True, evidence=(), note='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -2280,7 +2280,7 @@ True
 * **Type:**
   The cross-fade the host runs
 
-#### effect(, offset)
+#### effect(`*`, offset)
 
 The warp to add to the composite: `None`, a plain cross-fade has none.
 
@@ -2414,7 +2414,7 @@ licence tier follows, applied to the other guarantee this package makes.
 * **Return type:**
   [`DependencyReport`](looks.frame_dependency.html.md#looks.frame_dependency.DependencyReport)
 
-### looks.assess(terms, , order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED), today=None)
+### looks.assess(terms, `*`, order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED), today=None)
 
 Assess a provider made of several components: **the worst one wins.**
 
@@ -2448,7 +2448,7 @@ part\*\*, so `order` only decides which component gets named first.
 * **Return type:**
   [`Assessment`](looks.licence.html.md#looks.licence.Assessment)
 
-### looks.assess_ffmpeg_chain(filters, , env, realisation='system', today=None)
+### looks.assess_ffmpeg_chain(filters, `*`, env, realisation='system', today=None)
 
 The licence position of a filter chain on one probed binary.
 
@@ -2507,7 +2507,7 @@ is two rungs lower — and the grade filter everyone reaches for is not:
 "it reaches filters FFmpeg gates behind --enable-gpl: ('eq',)"
 ```
 
-### looks.audit(plan, , policy=None, registry=None)
+### looks.audit(plan, `*`, policy=None, registry=None)
 
 Re-check a plan against its own declared ceiling. Raises, or returns None.
 
@@ -2534,7 +2534,7 @@ refresh.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### looks.blended_frames(transition, fps, , offset=None)
+### looks.blended_frames(transition, fps, `*`, offset=None)
 
 How many frames will be a mixture of the two shots.
 
@@ -2581,7 +2581,7 @@ cache.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### looks.check(assessment, policy, subject, , alternatives=())
+### looks.check(assessment, policy, subject, `*`, alternatives=())
 
 Raise unless `policy` admits `assessment`. Returns `None` on pass.
 
@@ -2635,7 +2635,7 @@ The refusal says what it is protecting against, and what to do:
 'gamma' needs tier COPYLEFT_TOOL; the ceiling in force is WEAK_COPYLEFT.
 ```
 
-### looks.check_visible(transition, fps, , offset=None)
+### looks.check_visible(transition, fps, `*`, offset=None)
 
 Raise unless the transition will actually be seen.
 
@@ -2656,7 +2656,7 @@ frames...
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### looks.classify(terms, , today=None)
+### looks.classify(terms, `*`, today=None)
 
 Locate `terms` in the axis space. Applies **no** ceiling.
 
@@ -2714,7 +2714,7 @@ Unknown is a refusal, and it is a *different* refusal:
 * **Return type:**
   [`Assessment`](looks.licence.html.md#looks.licence.Assessment)
 
-### looks.classify_dependency(chain, , ffprobe='ffprobe', timeout=120.0)
+### looks.classify_dependency(chain, `*`, ffprobe='ffprobe', timeout=120.0)
 
 Measure what `chain` depends on.
 
@@ -2734,7 +2734,7 @@ Measure what `chain` depends on.
 True
 ```
 
-### looks.color_range(source, , ffprobe='ffprobe', timeout=30.0)
+### looks.color_range(source, `*`, ffprobe='ffprobe', timeout=30.0)
 
 What range `source` **declares**, with `untagged` as a real answer.
 
@@ -2788,7 +2788,7 @@ looks.measure.Incomparable: ...luma_space 'coded_y' vs 'bgr2gray'...
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### looks.compile_look(look, , clip=None, env=None, policy=None, probe={}, registry=None, assume_color_space=None)
+### looks.compile_look(look, `*`, clip=None, env=None, policy=None, probe={}, registry=None, assume_color_space=None)
 
 Compile a Look into a plan. No process is started and no file is written.
 
@@ -2839,7 +2839,7 @@ Compile a Look into a plan. No process is started and no file is written.
         the ceiling. Selection already filters by policy, so this fires
         only when nothing admissible existed.
 
-### looks.compile_motion(keyframes, , output=None, fps=None, aspect_tolerance=1e-06)
+### looks.compile_motion(keyframes, `*`, output=None, fps=None, aspect_tolerance=1e-06, oversample=1)
 
 A camera path to an ffmpeg fragment, filter chosen by what the path does.
 
@@ -2902,10 +2902,30 @@ inside it. See [`reframe()`](#looks.reframe).
 True
 ```
 
+A slow zoom can be **oversampled** (looks#84): `zoompan` rounds its window to whole
+input pixels, so a push that moves under a pixel per frame judders. A `scale` to
+`k` times the delivery size is put ahead of it so each step falls under half an
+output pixel. `oversample="auto"` does so when some moving segment is slow, with
+`k` from `oversample_factor()` (at most `MAX_AUTO_OVERSAMPLE`); an
+integer forces that factor (a pan, which compiles to `crop`, ignores it). The default is `1` (off) for now, because the scale
+makes even an unmoved frame differ slightly from the source and consumers assert on
+the fragment’s shape; it becomes `"auto"` once they allow for it. Costs `k` squared
+pixels through `zoompan`.
+
+```pycon
+>>> slow = compile_motion(
+...     [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))],
+...     output=Size(1920, 1080), fps=24, oversample="auto",
+... )
+>>> slow.startswith("scale=5760:3240:flags=bicubic,zoompan=")
+True
+```
+
 * **Raises:**
   [**MotionError**](#looks.MotionError) – If a zoom is asked for without `output` and `fps`.
       They are not defaultable: `zoompan`’s own `fps` default retimes
-      the clip, and there is no honest guess for a delivery size.
+      the clip, and there is no honest guess for a delivery size. Also if
+      `oversample` is neither `"auto"` nor a positive integer.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -2941,7 +2961,7 @@ setpts=PTS-STARTPTS,crop=w='iw*0.5':h='ih*1':x='iw*(0+(0.5)*min(max((t-0)/2,0),1
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.cube_file(spec, , size=33, title='looks_gradient_map', into=None)
+### looks.cube_file(spec, `*`, size=33, title='looks_gradient_map', into=None)
 
 Ensure the cube for `spec` exists on disk, and say where.
 
@@ -2981,7 +3001,7 @@ It is a path-like, so it goes straight into a filter string:
 True
 ```
 
-### looks.cube_key(spec, , size=33, title='looks_gradient_map')
+### looks.cube_key(spec, `*`, size=33, title='looks_gradient_map')
 
 A content hash of everything that determines the file’s bytes.
 
@@ -3004,7 +3024,7 @@ False
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.cube_text(spec, , size=33, title='looks_gradient_map')
+### looks.cube_text(spec, `*`, size=33, title='looks_gradient_map')
 
 Render an Iridas `.cube` for `spec`, as text.
 
@@ -3054,7 +3074,7 @@ thing to keep in sync.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.dispersion(stats, , key='sharpness')
+### looks.dispersion(stats, `*`, key='sharpness')
 
 The max/min ratio of `key` across `stats` — the quantity to minimise.
 
@@ -3129,7 +3149,7 @@ the option parser does. The trailing one can end the whole argument string.)
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.ffmpeg_chain(placement, , backdrop=None)
+### looks.ffmpeg_chain(placement, `*`, backdrop=None)
 
 The resolved `scale,crop,pad` chain for one placement.
 
@@ -3171,7 +3191,7 @@ A no-op placement emits a no-op chain, not an identity scale:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.ffmpeg_terms(env, , realisation='system', today=None)
+### looks.ffmpeg_terms(env, `*`, realisation='system', today=None)
 
 One probed ffmpeg binary, as [`Terms`](#looks.Terms).
 
@@ -3259,7 +3279,7 @@ frozenset()
 * **Return type:**
   [`frozenset`](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### looks.gradient_map(ramp, , accent=None, contrast=1.0, lift=0.0)
+### looks.gradient_map(ramp, `*`, accent=None, contrast=1.0, lift=0.0)
 
 Build a [`GradientMap`](#looks.GradientMap), warning about a ramp that reaches black.
 
@@ -3288,7 +3308,7 @@ ramp reaches L* 0.0, below the L* 5.0 floor
 * **Return type:**
   [`GradientMap`](looks.lut.html.md#looks.lut.GradientMap)
 
-### looks.is_hard_cut(transition, fps, , offset=None)
+### looks.is_hard_cut(transition, fps, `*`, offset=None)
 
 Will this transition produce no blended frame at all?
 
@@ -3409,7 +3429,7 @@ A JSON-able form of a Look, carrying its schema tag.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### looks.materialize(plan, , into=None, name_of=None)
+### looks.materialize(plan, `*`, into=None, name_of=None)
 
 Build every artifact this plan asks for, and return a plan that has them.
 
@@ -3477,7 +3497,7 @@ A host that names cubes relative to its own folder:
 True
 ```
 
-### looks.measure(source, , source_id='', vf='', frames=5, fps=1.0, ffmpeg_version='unknown', ffprobe='ffprobe', timeout=120.0)
+### looks.measure(source, `*`, source_id='', vf='', frames=5, fps=1.0, ffmpeg_version='unknown', ffprobe='ffprobe', timeout=120.0)
 
 Measure one clip, at the source or through a Look’s compiled chain.
 
@@ -3495,7 +3515,7 @@ the intended pressure.
 * **Return type:**
   [`ClipStats`](#looks.ClipStats)
 
-### looks.needs_gpl(filters, , known=None)
+### looks.needs_gpl(filters, `*`, known=None)
 
 Which of `filters` exist only in a GPL build, in the order given.
 
@@ -3598,7 +3618,7 @@ ask before handing a plan to a backend, and it is what
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### looks.pipe_plan(plan, , source, clip=None, pix_fmt='bgr24')
+### looks.pipe_plan(plan, `*`, source, clip=None, pix_fmt='bgr24')
 
 Arrange a compiled plan as processes — emitted as data, never started.
 
@@ -3631,7 +3651,7 @@ ffmpeg — a doctest that needs a binary is a doctest CI does not run.
 (1, 0)
 ```
 
-### looks.placement(source, target, , mode='fit', rounding='exact_floor')
+### looks.placement(source, target, `*`, mode='fit', rounding='exact_floor')
 
 The full geometric answer for one clip.
 
@@ -3667,7 +3687,7 @@ Same size in and out: nothing happens at all.
 * **Return type:**
   [`Placement`](looks.geometry.html.md#looks.geometry.Placement)
 
-### looks.plan_from_dict(d, , impls)
+### looks.plan_from_dict(d, `*`, impls)
 
 Rebuild a plan, given the implementations its steps name.
 
@@ -3750,7 +3770,7 @@ A JSON-able form of a plan, carrying its schema tag.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### looks.probe(ffmpeg='ffmpeg', , timeout=20.0)
+### looks.probe(ffmpeg='ffmpeg', `*`, timeout=20.0)
 
 Interrogate one ffmpeg binary. Three subprocess calls, no input, no output.
 
@@ -3801,14 +3821,14 @@ again against a different set.
 ({'scale': 0.75}, {'scale': 0.5})
 ```
 
-### looks.reframe(source, target, , mode='fit', backdrop=None, rounding='exact_floor')
+### looks.reframe(source, target, `*`, mode='fit', backdrop=None, rounding='exact_floor')
 
 [`placement()`](#looks.placement) plus a backdrop.
 
 * **Return type:**
   [`Reframe`](looks.geometry.html.md#looks.geometry.Reframe)
 
-### looks.reframe_motion(keyframes, , aspect_tolerance=1e-06)
+### looks.reframe_motion(keyframes, `*`, aspect_tolerance=1e-06)
 
 Split a path into a static reframing crop and a path relative to it.
 
@@ -3978,7 +3998,7 @@ processes does this plan cost” is answered from it.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Step`](looks.spec.html.md#looks.spec.Step), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]], [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### looks.scaled_size(source, target, , mode='fit', rounding='exact_floor')
+### looks.scaled_size(source, target, `*`, mode='fit', rounding='exact_floor')
 
 The size the source is scaled to, before any crop or pad.
 
@@ -4097,7 +4117,7 @@ looks.geometry.GeometryError: unknown size preset 'myspace'; known: ...
 * **Return type:**
   [`Size`](looks.geometry.html.md#looks.geometry.Size)
 
-### looks.solve_across(candidates, , statistic='sharpness', objective='min_spread', dispersion='full_range', drop=0)
+### looks.solve_across(candidates, `*`, statistic='sharpness', objective='min_spread', dispersion='full_range', drop=0)
 
 One parameter value per clip, so the set’s measurements sit close together.
 
@@ -4149,7 +4169,7 @@ Choosing the sharpest everywhere would have been far worse:
 2.632
 ```
 
-### looks.sweep(into=None, , keep=None)
+### looks.sweep(into=None, `*`, keep=None)
 
 Delete cached cubes, optionally keeping a set of keys. Returns what went.
 
@@ -4213,7 +4233,7 @@ True
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### looks.vf(plan, , gate=True)
+### looks.vf(plan, `*`, gate=True)
 
 A whole plan as one `-vf` fragment: input-index-free, splice-ready.
 
@@ -4238,7 +4258,7 @@ and an identity round trip measured 1/255.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.write_cube(spec, path, , size=33, title='looks_gradient_map')
+### looks.write_cube(spec, path, `*`, size=33, title='looks_gradient_map')
 
 Write the `.cube` for `spec` to `path` and return it.
 
@@ -4248,7 +4268,7 @@ absence — the caller owns the cache policy, and this owns the bytes.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### looks.xfade_options(transition, , offset, fps=None, first_clip_s=None)
+### looks.xfade_options(transition, `*`, offset, fps=None, first_clip_s=None)
 
 The `xfade` options for this transition — options, not a filter.
 
@@ -4284,7 +4304,7 @@ looks.transition.TransitionError: a 0.02 s transition at 25 fps blends 0
 frames...
 ```
 
-### looks.zoompan_fragment(keyframes, , output, fps, aspect_tolerance=1e-06)
+### looks.zoompan_fragment(keyframes, `*`, output, fps, aspect_tolerance=1e-06)
 
 A path whose window size varies, compiled to `zoompan`.
 

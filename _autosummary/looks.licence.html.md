@@ -141,7 +141,7 @@ does this binary carry\* (`probe` -> `FfmpegEnv.licence`, from `ffmpeg
 | [`LicenceFieldRestricted`](#looks.licence.LicenceFieldRestricted) | Non-commercial / research-only / no-derivatives.    |
 | [`LicenceUnknown`](#looks.licence.LicenceUnknown)         | Undeterminable, unprobeable, or self-contradictory. |
 
-### *class* looks.licence.Assessment(, terms, tier, verdict, reasons=(), advisories=(), parts=())
+### *class* looks.licence.Assessment(`*`, terms, tier, verdict, reasons=(), advisories=(), parts=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -222,13 +222,13 @@ Identifiers left out of [`REACH_BY_SPDX`](#looks.licence.REACH_BY_SPDX) on purpo
 Recorded rather than merely omitted, because an absence looks identical to
 an oversight and someone eventually “fixes” it.
 
-### *class* looks.licence.Evidence(, method, observed, observed_on, command=None, source_url=None)
+### *class* looks.licence.Evidence(`*`, method, observed, observed_on, command=None, source_url=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One observation, with enough context to be re-checked or disbelieved.
 
-#### is_stale(, today=None)
+#### is_stale(`*`, today=None)
 
 Older than [`STALE_AFTER_DAYS`](#looks.licence.STALE_AFTER_DAYS). Reported, never auto-refused.
 
@@ -333,7 +333,7 @@ is “supply evidence”, which is exactly wrong here. FFmpeg’s own words for
 such a build are “nonfree and unredistributable”, which is the
 best-characterised refusal available and one no evidence can lift.
 
-### *class* looks.licence.Patent(, patent_id, jurisdiction, holder='', status='unknown', expiry=None, source_url=None)
+### *class* looks.licence.Patent(`*`, patent_id, jurisdiction, holder='', status='unknown', expiry=None, source_url=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -350,7 +350,7 @@ deciding whether it binds *your* act is the adjudication the honesty rule
 forbids. What it may not do is be invisible — see
 [`Assessment.advisories`](#looks.licence.Assessment.advisories).
 
-#### is_live(, today=None)
+#### is_live(`*`, today=None)
 
 Whether it is still, or might still be, in force.
 
@@ -372,7 +372,7 @@ True
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### *class* looks.licence.Policy(, max_tier=Tier.COPYLEFT_TOOL, allow_field_restricted=frozenset({}), order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED))
+### *class* looks.licence.Policy(`*`, max_tier=Tier.COPYLEFT_TOOL, allow_field_restricted=frozenset({}), order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -475,7 +475,7 @@ refusal nobody can act on is the one people delete.
 
 The reaches that put an in-process implementation in the forbidden region.
 
-### *class* looks.licence.Terms(, provider, realisation, spdx, coupling, component='code', conveyance=Conveyance.UNKNOWN, field_of_use=FieldOfUse.UNKNOWN, reach=None, patents=(), conditions=(), prohibition=None, contradiction=None, verified=True, evidence=(), note='')
+### *class* looks.licence.Terms(`*`, provider, realisation, spdx, coupling, component='code', conveyance=Conveyance.UNKNOWN, field_of_use=FieldOfUse.UNKNOWN, reach=None, patents=(), conditions=(), prohibition=None, contradiction=None, verified=True, evidence=(), note='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -581,7 +581,7 @@ The other three are the regions no `max_tier` reaches, kept apart because
 their remedies genuinely differ: raise the ceiling, no opt-in exists, a
 separate opt-in, supply evidence.
 
-### looks.licence.assess(terms, , order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED), today=None)
+### looks.licence.assess(terms, `*`, order=(Tier.PURE, Tier.PERMISSIVE, Tier.WEAK_COPYLEFT, Tier.COPYLEFT_TOOL, Tier.COPYLEFT_SHIPPED), today=None)
 
 Assess a provider made of several components: **the worst one wins.**
 
@@ -615,7 +615,7 @@ part\*\*, so `order` only decides which component gets named first.
 * **Return type:**
   [`Assessment`](#looks.licence.Assessment)
 
-### looks.licence.assess_ffmpeg_chain(filters, , env, realisation='system', today=None)
+### looks.licence.assess_ffmpeg_chain(filters, `*`, env, realisation='system', today=None)
 
 The licence position of a filter chain on one probed binary.
 
@@ -674,7 +674,7 @@ is two rungs lower — and the grade filter everyone reaches for is not:
 "it reaches filters FFmpeg gates behind --enable-gpl: ('eq',)"
 ```
 
-### looks.licence.check(assessment, policy, subject, , alternatives=())
+### looks.licence.check(assessment, policy, subject, `*`, alternatives=())
 
 Raise unless `policy` admits `assessment`. Returns `None` on pass.
 
@@ -728,7 +728,7 @@ The refusal says what it is protecting against, and what to do:
 'gamma' needs tier COPYLEFT_TOOL; the ceiling in force is WEAK_COPYLEFT.
 ```
 
-### looks.licence.classify(terms, , today=None)
+### looks.licence.classify(terms, `*`, today=None)
 
 Locate `terms` in the axis space. Applies **no** ceiling.
 
@@ -786,7 +786,7 @@ Unknown is a refusal, and it is a *different* refusal:
 * **Return type:**
   [`Assessment`](#looks.licence.Assessment)
 
-### looks.licence.ffmpeg_terms(env, , realisation='system', today=None)
+### looks.licence.ffmpeg_terms(env, `*`, realisation='system', today=None)
 
 One probed ffmpeg binary, as [`Terms`](#looks.licence.Terms).
 
@@ -836,7 +836,7 @@ A binary nobody probed is unknown, and unknown refuses:
 <Verdict.UNKNOWN: 'unknown'>
 ```
 
-### looks.licence.is_valid_licence(expression, , known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
+### looks.licence.is_valid_licence(expression, `*`, known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
 
 Whether *expression* is `unknown`, or names from *known* / `LicenseRef-*`
 joined by `AND` / `OR` (parentheses ignored).
@@ -1025,7 +1025,7 @@ True
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### looks.licence.validate_licence(expression, , known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
+### looks.licence.validate_licence(expression, `*`, known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
 
 *expression* itself, or `ValueError` saying how to spell it.
 

@@ -162,7 +162,7 @@ The arrangement as a few lines — what will run, and what it costs.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.pipe.pipe_plan(plan, , source, clip=None, pix_fmt='bgr24')
+### looks.pipe.pipe_plan(plan, `*`, source, clip=None, pix_fmt='bgr24')
 
 Arrange a compiled plan as processes — emitted as data, never started.
 

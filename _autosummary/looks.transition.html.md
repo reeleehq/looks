@@ -182,7 +182,7 @@ looks.transition.TransitionError: not a Transition document...
 
 The cross-fade the host runs between the two shots.
 
-#### effect(, offset)
+#### effect(`*`, offset)
 
 The warp, for the stream that holds both shots across the window.
 
@@ -279,7 +279,7 @@ True
 * **Type:**
   The cross-fade the host runs
 
-#### effect(, offset)
+#### effect(`*`, offset)
 
 The warp to add to the composite: `None`, a plain cross-fade has none.
 
@@ -325,7 +325,7 @@ any other kind is refused rather than read as a fade.
 * **Type:**
   meth
 
-### looks.transition.blended_frames(transition, fps, , offset=None)
+### looks.transition.blended_frames(transition, fps, `*`, offset=None)
 
 How many frames will be a mixture of the two shots.
 
@@ -361,7 +361,7 @@ the parametrisation sat where the two formulas happen to agree.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### looks.transition.check_visible(transition, fps, , offset=None)
+### looks.transition.check_visible(transition, fps, `*`, offset=None)
 
 Raise unless the transition will actually be seen.
 
@@ -382,7 +382,7 @@ frames...
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### looks.transition.is_hard_cut(transition, fps, , offset=None)
+### looks.transition.is_hard_cut(transition, fps, `*`, offset=None)
 
 Will this transition produce no blended frame at all?
 
@@ -425,7 +425,7 @@ bracket test caught it.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### looks.transition.xfade_options(transition, , offset, fps=None, first_clip_s=None)
+### looks.transition.xfade_options(transition, `*`, offset, fps=None, first_clip_s=None)
 
 The `xfade` options for this transition — options, not a filter.
 

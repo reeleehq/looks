@@ -486,7 +486,7 @@ True
       inside a quote or on a dangling backslash: it is not a closed chain,
       and would swallow whatever is spliced after it.
 
-### looks.ffmpeg.vf(plan, , gate=True)
+### looks.ffmpeg.vf(plan, `*`, gate=True)
 
 A whole plan as one `-vf` fragment: input-index-free, splice-ready.
 

@@ -57,25 +57,29 @@ remember them:
 
 ### Module Attributes
 
-| [`EPSILON`](#looks.motion.EPSILON)             | Two normalised fractions are the same window edge within this.                                                                                                                                            |
-|----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`PRECISION`](#looks.motion.PRECISION)           | How many decimals of a normalised fraction reach the filter string.                                                                                                                                       |
-| [`MAX_ZOOM`](#looks.motion.MAX_ZOOM)            | against a reference built with `crop``+``scale`, z=10 scores 54.4 dB and z=12 scores 13.2 dB — the second is not a worse rendering of the window asked for, it is a correct rendering of a different one. |
-| [`MIN_WINDOW_FRACTION`](#looks.motion.MIN_WINDOW_FRACTION) | The consequence of [`MAX_ZOOM`](#looks.motion.MAX_ZOOM), in the units this module speaks.                                                                                            |
-| [`ASPECT_TOLERANCE`](#looks.motion.ASPECT_TOLERANCE)    | How far two windows' aspect ratios may differ, relatively, and still count as the same shape.                                                                                                             |
-| [`TIMEBASE_RESET`](#looks.motion.TIMEBASE_RESET)      | Prepended to a moving `crop` and never to a static one.                                                                                                                                                   |
+| [`EPSILON`](#looks.motion.EPSILON)                | Two normalised fractions are the same window edge within this.                                                                                                                                                                                                                                                                                  |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`PRECISION`](#looks.motion.PRECISION)              | How many decimals of a normalised fraction reach the filter string.                                                                                                                                                                                                                                                                             |
+| [`MAX_ZOOM`](#looks.motion.MAX_ZOOM)               | against a reference built with `crop``+``scale`, z=10 scores 54.4 dB and z=12 scores 13.2 dB — the second is not a worse rendering of the window asked for, it is a correct rendering of a different one.                                                                                                                                       |
+| [`MIN_WINDOW_FRACTION`](#looks.motion.MIN_WINDOW_FRACTION)    | The consequence of [`MAX_ZOOM`](#looks.motion.MAX_ZOOM), in the units this module speaks.                                                                                                                                                                                                                                  |
+| [`ASPECT_TOLERANCE`](#looks.motion.ASPECT_TOLERANCE)       | How far two windows' aspect ratios may differ, relatively, and still count as the same shape.                                                                                                                                                                                                                                                   |
+| [`TIMEBASE_RESET`](#looks.motion.TIMEBASE_RESET)         | Prepended to a moving `crop` and never to a static one.                                                                                                                                                                                                                                                                                         |
+| [`SLOW_MOVE_PX_PER_FRAME`](#looks.motion.SLOW_MOVE_PX_PER_FRAME) | A move whose fastest window edge travels less than this many SOURCE pixels per frame is "slow" (the source taken to be about the delivery size): `zoompan` rounds the window's `x`/`y` to whole pixels of its INPUT, so frames repeat and the window then jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84). |
+| [`MAX_AUTO_OVERSAMPLE`](#looks.motion.MAX_AUTO_OVERSAMPLE)    | The largest input scale `oversample="auto"` picks.                                                                                                                                                                                                                                                                                              |
+| [`STEP_TARGET_PX`](#looks.motion.STEP_TARGET_PX)         | One input pixel, as a fraction of an output pixel, that a step may not exceed.                                                                                                                                                                                                                                                                  |
 
 ### Functions
 
-| [`compile_motion`](#looks.motion.compile_motion)(keyframes, \*[, output, fps, ...])   | A camera path to an ffmpeg fragment, filter chosen by what the path does.   |
-|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| [`crop_fragment`](#looks.motion.crop_fragment)(keyframes)                            | A path of constant window size, compiled to `crop`.                         |
-| [`is_source_shaped`](#looks.motion.is_source_shaped)(keyframes)                         | Is every window geometrically similar to the whole frame?                   |
-| [`is_static`](#looks.motion.is_static)(keyframes)                                | Does the window never move? Then no clock is needed at all.                 |
-| [`ramp`](#looks.motion.ramp)(points, clock)                                 | Piecewise-linear interpolation of `points` as one ffmpeg expression.        |
-| [`reframe`](#looks.motion.reframe)(keyframes, \*[, aspect_tolerance])          | Split a path into a static reframing crop and a path relative to it.        |
-| [`zoompan_fragment`](#looks.motion.zoompan_fragment)(keyframes, \*, output, fps)        | A path whose window size varies, compiled to `zoompan`.                     |
-| [`zooms`](#looks.motion.zooms)(keyframes)                                    | Does the window's SIZE change? That is the question that picks a filter.    |
+| [`compile_motion`](#looks.motion.compile_motion)(keyframes, \*[, output, fps, ...])   | A camera path to an ffmpeg fragment, filter chosen by what the path does.           |
+|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`crop_fragment`](#looks.motion.crop_fragment)(keyframes)                            | A path of constant window size, compiled to `crop`.                                 |
+| [`is_source_shaped`](#looks.motion.is_source_shaped)(keyframes)                         | Is every window geometrically similar to the whole frame?                           |
+| [`is_static`](#looks.motion.is_static)(keyframes)                                | Does the window never move? Then no clock is needed at all.                         |
+| [`oversample_factor`](#looks.motion.oversample_factor)(keyframes, \*, output, fps)       | The integer scale to give `zoompan`'s input so a slow move glides (looks#84), or 1. |
+| [`ramp`](#looks.motion.ramp)(points, clock)                                 | Piecewise-linear interpolation of `points` as one ffmpeg expression.                |
+| [`reframe`](#looks.motion.reframe)(keyframes, \*[, aspect_tolerance])          | Split a path into a static reframing crop and a path relative to it.                |
+| [`zoompan_fragment`](#looks.motion.zoompan_fragment)(keyframes, \*, output, fps)        | A path whose window size varies, compiled to `zoompan`.                             |
+| [`zooms`](#looks.motion.zooms)(keyframes)                                    | Does the window's SIZE change? That is the question that picks a filter.            |
 
 ### Classes
 
@@ -115,6 +119,13 @@ A window, at a time in seconds from the start of the clip.
 Keyframe(t=0.0, window=Window(x=0.0, y=0.0, w=1.0, h=1.0))
 ```
 
+### looks.motion.MAX_AUTO_OVERSAMPLE *= 4*
+
+The largest input scale `oversample="auto"` picks. Each step of the move should fall
+below half an output pixel, which a deep zoom would ask 20x for; the cost is the pixels
+through `zoompan` (k squared), so the automatic choice is capped and `oversample=`
+is the way past it.
+
 ### looks.motion.MAX_ZOOM *= 10.0*
 
 against a
@@ -142,6 +153,17 @@ A path that cannot be compiled, or that would compile to a lie.
 How many decimals of a normalised fraction reach the filter string. At 1e-6
 of a 3840-pixel frame that is 0.004 px — far below the integer rounding both
 filters do anyway, and it keeps the emitted string readable.
+
+### looks.motion.SLOW_MOVE_PX_PER_FRAME *= 1.0*
+
+A move whose fastest window edge travels less than this many SOURCE pixels per frame
+is “slow” (the source taken to be about the delivery size): `zoompan` rounds the
+window’s `x`/`y` to whole pixels of its INPUT, so frames repeat and the window then
+jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84).
+
+### looks.motion.STEP_TARGET_PX *= 0.5*
+
+One input pixel, as a fraction of an output pixel, that a step may not exceed.
 
 ### looks.motion.TIMEBASE_RESET *= 'setpts=PTS-STARTPTS'*
 
@@ -184,7 +206,7 @@ Burns’ convention: normalised, top-left origin, window fractions.
 Structural on purpose — `burns.Rect` satisfies it without `looks`
 importing `burns`, and so does anything else a caller already has.
 
-### looks.motion.compile_motion(keyframes, , output=None, fps=None, aspect_tolerance=1e-06)
+### looks.motion.compile_motion(keyframes, `*`, output=None, fps=None, aspect_tolerance=1e-06, oversample=1)
 
 A camera path to an ffmpeg fragment, filter chosen by what the path does.
 
@@ -247,10 +269,30 @@ inside it. See [`reframe()`](#looks.motion.reframe).
 True
 ```
 
+A slow zoom can be **oversampled** (looks#84): `zoompan` rounds its window to whole
+input pixels, so a push that moves under a pixel per frame judders. A `scale` to
+`k` times the delivery size is put ahead of it so each step falls under half an
+output pixel. `oversample="auto"` does so when some moving segment is slow, with
+`k` from [`oversample_factor()`](#looks.motion.oversample_factor) (at most [`MAX_AUTO_OVERSAMPLE`](#looks.motion.MAX_AUTO_OVERSAMPLE)); an
+integer forces that factor (a pan, which compiles to `crop`, ignores it). The default is `1` (off) for now, because the scale
+makes even an unmoved frame differ slightly from the source and consumers assert on
+the fragment’s shape; it becomes `"auto"` once they allow for it. Costs `k` squared
+pixels through `zoompan`.
+
+```pycon
+>>> slow = compile_motion(
+...     [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))],
+...     output=Size(1920, 1080), fps=24, oversample="auto",
+... )
+>>> slow.startswith("scale=5760:3240:flags=bicubic,zoompan=")
+True
+```
+
 * **Raises:**
   [**MotionError**](#looks.motion.MotionError) – If a zoom is asked for without `output` and `fps`.
       They are not defaultable: `zoompan`’s own `fps` default retimes
-      the clip, and there is no honest guess for a delivery size.
+      the clip, and there is no honest guess for a delivery size. Also if
+      `oversample` is neither `"auto"` nor a positive integer.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -320,6 +362,30 @@ False
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
+### looks.motion.oversample_factor(keyframes, `*`, output, fps, cap=4)
+
+The integer scale to give `zoompan`’s input so a slow move glides (looks#84), or 1.
+
+`zoompan` rounds the window corner to whole input pixels. When the fastest window
+edge moves under [`SLOW_MOVE_PX_PER_FRAME`](#looks.motion.SLOW_MOVE_PX_PER_FRAME) output pixels per frame, that rounding
+shows. Scaling the input to `k` times the delivery size makes one rounding step
+`1 / (k * w)` of an output pixel (`w` the smallest window fraction), so `k` is
+the smallest integer bringing that under [`STEP_TARGET_PX`](#looks.motion.STEP_TARGET_PX), at most `cap`.
+A fast move, or a static one, needs none (1).
+
+```pycon
+>>> out = Size(1920, 1080)
+>>> slow = [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))]
+>>> oversample_factor(slow, output=out, fps=24)
+3
+>>> fast = [Keyframe(0, Window.full()), Keyframe(1, Window(0.2, 0.2, 0.6, 0.6))]
+>>> oversample_factor(fast, output=out, fps=24)
+1
+```
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
 ### looks.motion.ramp(points, clock)
 
 Piecewise-linear interpolation of `points` as one ffmpeg expression.
@@ -360,7 +426,7 @@ per frame and reading a number once:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.motion.reframe(keyframes, , aspect_tolerance=1e-06)
+### looks.motion.reframe(keyframes, `*`, aspect_tolerance=1e-06)
 
 Split a path into a static reframing crop and a path relative to it.
 
@@ -412,7 +478,7 @@ Window(x=0.0, y=0.0, w=1.0, h=1.0)
 * **Return type:**
   [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[*Window*](#looks.motion.Window) | *None*, [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[*Keyframe*](#looks.motion.Keyframe), …]]
 
-### looks.motion.zoompan_fragment(keyframes, , output, fps, aspect_tolerance=1e-06)
+### looks.motion.zoompan_fragment(keyframes, `*`, output, fps, aspect_tolerance=1e-06)
 
 A path whose window size varies, compiled to `zoompan`.
 

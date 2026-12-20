@@ -130,7 +130,7 @@ available is not the same as asking for something:
 ()
 ```
 
-#### check_params(effect, params, , pix_fmt=None)
+#### check_params(effect, params, `*`, pix_fmt=None)
 
 Refuse parameters this registry’s schema for `effect` rejects.
 
@@ -209,7 +209,7 @@ Was this implementation registered as keeping the arriving bit depth?
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### register(impl, compiler, , cost=None, tags=(), known_filters=None, keeps_depth=False)
+#### register(impl, compiler, `*`, cost=None, tags=(), known_filters=None, keeps_depth=False)
 
 Record an implementation. Returns it, so this reads well inline.
 

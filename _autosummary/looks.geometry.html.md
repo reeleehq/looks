@@ -267,7 +267,7 @@ Box(x=0, y=0, width=3, height=1)
 * **Return type:**
   [`Box`](#looks.geometry.Box)
 
-### looks.geometry.ffmpeg_chain(placement, , backdrop=None)
+### looks.geometry.ffmpeg_chain(placement, `*`, backdrop=None)
 
 The resolved `scale,crop,pad` chain for one placement.
 
@@ -309,7 +309,7 @@ A no-op placement emits a no-op chain, not an identity scale:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.geometry.placement(source, target, , mode='fit', rounding='exact_floor')
+### looks.geometry.placement(source, target, `*`, mode='fit', rounding='exact_floor')
 
 The full geometric answer for one clip.
 
@@ -345,14 +345,14 @@ Same size in and out: nothing happens at all.
 * **Return type:**
   [`Placement`](#looks.geometry.Placement)
 
-### looks.geometry.reframe(source, target, , mode='fit', backdrop=None, rounding='exact_floor')
+### looks.geometry.reframe(source, target, `*`, mode='fit', backdrop=None, rounding='exact_floor')
 
 [`placement()`](#looks.geometry.placement) plus a backdrop.
 
 * **Return type:**
   [`Reframe`](#looks.geometry.Reframe)
 
-### looks.geometry.scaled_size(source, target, , mode='fit', rounding='exact_floor')
+### looks.geometry.scaled_size(source, target, `*`, mode='fit', rounding='exact_floor')
 
 The size the source is scaled to, before any crop or pad.
 

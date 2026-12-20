@@ -3506,7 +3506,7 @@ resolves each step’s code from the registry by key.</p>
 </dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="looks.compile_motion">
-<span class="sig-prename descclassname"><span class="pre">looks.</span></span><span class="sig-name descname"><span class="pre">compile_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyframes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aspect_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/motion.html#compile_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.compile_motion" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.compile_motion'">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">looks.</span></span><span class="sig-name descname"><span class="pre">compile_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyframes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aspect_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oversample</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/motion.html#compile_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.compile_motion" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.compile_motion'">¶</a></dt>
 <dd><p>A camera path to an ffmpeg fragment, filter chosen by what the path does.</p>
 <p>The one entry point. Which filter is not a caller’s decision, because it is
 not a matter of taste — it follows from whether the window’s size varies,
@@ -3556,11 +3556,29 @@ inside it. See <a class="reference internal" href="#looks.reframe" title="looks.
 </span><span id="line-6"><span class="go">True</span>
 </span></code></pre></div>
 </div>
+<p>A slow zoom can be <strong>oversampled</strong> (looks#84): <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> rounds its window to whole
+input pixels, so a push that moves under a pixel per frame judders. A <code class="docutils literal notranslate"><span class="pre">scale</span></code> to
+<code class="docutils literal notranslate"><span class="pre">k</span></code> times the delivery size is put ahead of it so each step falls under half an
+output pixel. <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> does so when some moving segment is slow, with
+<code class="docutils literal notranslate"><span class="pre">k</span></code> from <code class="xref py py-func docutils literal notranslate"><span class="pre">oversample_factor()</span></code> (at most <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_AUTO_OVERSAMPLE</span></code>); an
+integer forces that factor (a pan, which compiles to <code class="docutils literal notranslate"><span class="pre">crop</span></code>, ignores it). The default is <code class="docutils literal notranslate"><span class="pre">1</span></code> (off) for now, because the scale
+makes even an unmoved frame differ slightly from the source and consumers assert on
+the fragment’s shape; it becomes <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> once they allow for it. Costs <code class="docutils literal notranslate"><span class="pre">k</span></code> squared
+pixels through <code class="docutils literal notranslate"><span class="pre">zoompan</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span> <span class="o">=</span> <span class="n">compile_motion</span><span class="p">(</span>
+</span><span id="line-2"><span class="gp">... </span>    <span class="p">[</span><span class="n">Keyframe</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">full</span><span class="p">()),</span> <span class="n">Keyframe</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">Window</span><span class="p">(</span><span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">))],</span>
+</span><span id="line-3"><span class="gp">... </span>    <span class="n">output</span><span class="o">=</span><span class="n">Size</span><span class="p">(</span><span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">),</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">oversample</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+</span><span id="line-4"><span class="gp">... </span><span class="p">)</span>
+</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"scale=5760:3240:flags=bicubic,zoompan="</span><span class="p">)</span>
+</span><span id="line-6"><span class="go">True</span>
+</span></code></pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#looks.MotionError" title="looks.MotionError"><strong>MotionError</strong></a> – If a zoom is asked for without <code class="docutils literal notranslate"><span class="pre">output</span></code> and <code class="docutils literal notranslate"><span class="pre">fps</span></code>.
     They are not defaultable: <code class="docutils literal notranslate"><span class="pre">zoompan</span></code>’s own <code class="docutils literal notranslate"><span class="pre">fps</span></code> default retimes
-    the clip, and there is no honest guess for a delivery size.</p>
+    the clip, and there is no honest guess for a delivery size. Also if
+    <code class="docutils literal notranslate"><span class="pre">oversample</span></code> is neither <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> nor a positive integer.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
@@ -5392,7 +5410,7 @@ count check — the obvious check — passes in both cases.</p></li>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=4f34e5f2"></script>
+<script src="../_static/documentation_options.js?v=0356c229"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-10 17:54 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/12fce45d88514eefc7c0d2ccde1a287150786be9"><code>12fce45</code></a> on branch <code>main</code>, for **looks 0.0.47** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-20 16:41 UTC** from commit <a href="https://github.com/reeleehq/looks/commit/96a521b30fa30981a3b6a2e17df52f6aeadee9b1"><code>96a521b</code></a> on branch <code>main</code>, for **looks 0.0.49** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.49) is ahead of the latest release on PyPI (0.0.48): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/looks/commit/12fce45d88514eefc7c0d2ccde1a287150786be9"><code>12fce45d88514eefc7c0d2ccde1a287150786be9</code></a> |
+| Commit | <a href="https://github.com/reeleehq/looks/commit/96a521b30fa30981a3b6a2e17df52f6aeadee9b1"><code>96a521b30fa30981a3b6a2e17df52f6aeadee9b1</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.0.49</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/reeleehq/looks</code> |
 
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/looks</code> |
-| Run | <a href="https://github.com/reeleehq/looks/actions/runs/48607515582">48607515582</a> |
+| Run | <a href="https://github.com/reeleehq/looks/actions/runs/50651355181">50651355181</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>12fce45d88514eefc7c0d2ccde1a287150786be9</code> (in the history of the built commit) |
+| Event commit | <code>af21579e21657e0e2282ad0c2b9d4e34108de187</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/looks/0.0.47/">0.0.47</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/looks/0.0.48/">0.0.48</a>, older than the documented version (0.0.49).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout 12fce45d88514eefc7c0d2ccde1a287150786be9
+git checkout 96a521b30fa30981a3b6a2e17df52f6aeadee9b1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

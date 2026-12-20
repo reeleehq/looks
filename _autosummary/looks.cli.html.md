@@ -72,7 +72,7 @@ warning wearing a refusal’s clothes.
 * **Type:**
   What `check` exits with when a filter needs a GPL build. Not 0
 
-### looks.cli.check(filters, , ffmpeg=None, quiet=False)
+### looks.cli.check(filters, `*`, ffmpeg=None, quiet=False)
 
 Which of these ffmpeg filters exist only in a GPL build?
 
@@ -124,7 +124,7 @@ Dispatch the command table. The entry point for `looks ...`.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### looks.cli.measure(clip, , vf='', frames=5)
+### looks.cli.measure(clip, `*`, vf='', frames=5)
 
 Measure a clip, optionally through a filter chain.
 
@@ -135,7 +135,7 @@ comparable.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.cli.motion(keyframes, , output=None, fps=None)
+### looks.cli.motion(keyframes, `*`, output=None, fps=None)
 
 Compile a camera path into an ffmpeg fragment. RULE G’s compile half.
 
@@ -151,7 +151,7 @@ the SOURCE’s rate: zoompan’s own default silently restamps the clip.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.cli.place(source, target, , mode='fit', backdrop='000000')
+### looks.cli.place(source, target, `*`, mode='fit', backdrop='000000')
 
 The ffmpeg chain that puts a WxH source into a WxH target.
 

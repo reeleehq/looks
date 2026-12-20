@@ -114,7 +114,7 @@ cache.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### looks.cache.cube_file(spec, , size=33, title='looks_gradient_map', into=None)
+### looks.cache.cube_file(spec, `*`, size=33, title='looks_gradient_map', into=None)
 
 Ensure the cube for `spec` exists on disk, and say where.
 
@@ -161,7 +161,7 @@ Every cube in the cache. Partial writes in flight are not listed.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### looks.cache.materialize(plan, , into=None, name_of=None)
+### looks.cache.materialize(plan, `*`, into=None, name_of=None)
 
 Build every artifact this plan asks for, and return a plan that has them.
 
@@ -229,7 +229,7 @@ A host that names cubes relative to its own folder:
 True
 ```
 
-### looks.cache.materialize_many(specs, , size=33, into=None)
+### looks.cache.materialize_many(specs, `*`, size=33, into=None)
 
 Materialise several specs into one directory.
 
@@ -250,7 +250,7 @@ ask before handing a plan to a backend, and it is what
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### looks.cache.sweep(into=None, , keep=None)
+### looks.cache.sweep(into=None, `*`, keep=None)
 
 Delete cached cubes, optionally keeping a set of keys. Returns what went.
 

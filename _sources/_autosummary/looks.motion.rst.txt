@@ -14,6 +14,9 @@ looks.motion
       MIN_WINDOW_FRACTION
       ASPECT_TOLERANCE
       TIMEBASE_RESET
+      SLOW_MOVE_PX_PER_FRAME
+      MAX_AUTO_OVERSAMPLE
+      STEP_TARGET_PX
    
    .. rubric:: Functions
 
@@ -23,6 +26,7 @@ looks.motion
       crop_fragment
       is_source_shaped
       is_static
+      oversample_factor
       ramp
       reframe
       zoompan_fragment

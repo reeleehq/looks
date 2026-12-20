@@ -412,7 +412,7 @@ True
 * **Return type:**
   [`frozenset`](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### looks.environment.needs_gpl(filters, , known=None)
+### looks.environment.needs_gpl(filters, `*`, known=None)
 
 Which of `filters` exist only in a GPL build, in the order given.
 
@@ -556,7 +556,7 @@ the GPLv3 text and reports GPLv2. Anything unmatched is
 * **Return type:**
   [`Licence`](#looks.environment.Licence)
 
-### looks.environment.probe(ffmpeg='ffmpeg', , timeout=20.0)
+### looks.environment.probe(ffmpeg='ffmpeg', `*`, timeout=20.0)
 
 Interrogate one ffmpeg binary. Three subprocess calls, no input, no output.
 

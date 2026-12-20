@@ -248,7 +248,7 @@
 </span><span id="line-66">
 </span><span id="line-67"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 </span><span id="line-68"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span id="line-69"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">runtime_checkable</span>
+</span><span id="line-69"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">runtime_checkable</span>
 </span><span id="line-70">
 </span><span id="line-71"><span class="kn">from</span><span class="w"> </span><span class="nn">looks.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeometryError</span><span class="p">,</span> <span class="n">Size</span>
 </span><span id="line-72">
@@ -764,100 +764,210 @@
 
 </span><span id="line-547">
 </span><span id="line-548">
+</span><span id="line-549"><span class="c1">#: A move whose fastest window edge travels less than this many SOURCE pixels per frame</span>
+</span><span id="line-550"><span class="c1">#: is "slow" (the source taken to be about the delivery size): ``zoompan`` rounds the</span>
+</span><span id="line-551"><span class="c1">#: window's ``x``/``y`` to whole pixels of its INPUT, so frames repeat and the window then</span>
+</span><span id="line-552"><span class="c1">#: jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84).</span>
+</span><span id="line-553"><span class="n">SLOW_MOVE_PX_PER_FRAME</span> <span class="o">=</span> <span class="mf">1.0</span>
+</span><span id="line-554">
+</span><span id="line-555"><span class="c1">#: The largest input scale ``oversample="auto"`` picks. Each step of the move should fall</span>
+</span><span id="line-556"><span class="c1">#: below half an output pixel, which a deep zoom would ask 20x for; the cost is the pixels</span>
+</span><span id="line-557"><span class="c1">#: through ``zoompan`` (k squared), so the automatic choice is capped and ``oversample=``</span>
+</span><span id="line-558"><span class="c1">#: is the way past it.</span>
+</span><span id="line-559"><span class="n">MAX_AUTO_OVERSAMPLE</span> <span class="o">=</span> <span class="mi">4</span>
+</span><span id="line-560">
+</span><span id="line-561"><span class="c1">#: One input pixel, as a fraction of an output pixel, that a step may not exceed.</span>
+</span><span id="line-562"><span class="n">STEP_TARGET_PX</span> <span class="o">=</span> <span class="mf">0.5</span>
+</span><span id="line-563">
+</span><span id="line-564">
+<div class="viewcode-block" id="oversample_factor">
+<a class="viewcode-back" href="../../_autosummary/looks.motion.html#looks.oversample_factor">[docs]</a>
+</span><span id="line-565"><span class="k">def</span><span class="w"> </span><span class="nf">oversample_factor</span><span class="p">(</span>
+</span><span id="line-566">    <span class="n">keyframes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">],</span>
+</span><span id="line-567">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-568">    <span class="n">output</span><span class="p">:</span> <span class="n">Size</span><span class="p">,</span>
+</span><span id="line-569">    <span class="n">fps</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="line-570">    <span class="n">cap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_AUTO_OVERSAMPLE</span><span class="p">,</span>
+</span><span id="line-571"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-572"><span class="w">    </span><span class="sd">"""The integer scale to give ``zoompan``'s input so a slow move glides (looks#84), or 1.</span>
+</span><span id="line-573">
+</span><span id="line-574"><span class="sd">    ``zoompan`` rounds the window corner to whole input pixels. When the fastest window</span>
+</span><span id="line-575"><span class="sd">    edge moves under :data:`SLOW_MOVE_PX_PER_FRAME` output pixels per frame, that rounding</span>
+</span><span id="line-576"><span class="sd">    shows. Scaling the input to ``k`` times the delivery size makes one rounding step</span>
+</span><span id="line-577"><span class="sd">    ``1 / (k * w)`` of an output pixel (``w`` the smallest window fraction), so ``k`` is</span>
+</span><span id="line-578"><span class="sd">    the smallest integer bringing that under :data:`STEP_TARGET_PX`, at most ``cap``.</span>
+</span><span id="line-579"><span class="sd">    A fast move, or a static one, needs none (1).</span>
+</span><span id="line-580">
+</span><span id="line-581"><span class="sd">    &gt;&gt;&gt; out = Size(1920, 1080)</span>
+</span><span id="line-582"><span class="sd">    &gt;&gt;&gt; slow = [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))]</span>
+</span><span id="line-583"><span class="sd">    &gt;&gt;&gt; oversample_factor(slow, output=out, fps=24)</span>
+</span><span id="line-584"><span class="sd">    3</span>
+</span><span id="line-585"><span class="sd">    &gt;&gt;&gt; fast = [Keyframe(0, Window.full()), Keyframe(1, Window(0.2, 0.2, 0.6, 0.6))]</span>
+</span><span id="line-586"><span class="sd">    &gt;&gt;&gt; oversample_factor(fast, output=out, fps=24)</span>
+</span><span id="line-587"><span class="sd">    1</span>
+</span><span id="line-588"><span class="sd">    """</span>
+</span><span id="line-589">    <span class="n">frames</span> <span class="o">=</span> <span class="n">_check</span><span class="p">(</span><span class="n">keyframes</span><span class="p">)</span>
+</span><span id="line-590">    <span class="k">if</span> <span class="n">fps</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-591">        <span class="k">raise</span> <span class="n">MotionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fps must be positive; got </span><span class="si">{</span><span class="n">_num</span><span class="p">(</span><span class="n">fps</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-592">    <span class="n">slowest</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>  <span class="c1"># the slowest MOVING segment decides: a fast one elsewhere (or</span>
+</span><span id="line-593">    <span class="c1"># an eased path's fast middle) does not cure the judder of a slow one</span>
+</span><span id="line-594">    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+</span><span id="line-595">        <span class="n">n</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">t</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="n">fps</span>  <span class="c1"># frames in the segment</span>
+</span><span id="line-596">        <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-597">            <span class="k">continue</span>
+</span><span id="line-598">        <span class="n">fastest</span> <span class="o">=</span> <span class="mf">0.0</span>
+</span><span id="line-599">        <span class="k">for</span> <span class="n">da</span><span class="p">,</span> <span class="n">dim</span> <span class="ow">in</span> <span class="p">(</span>
+</span><span id="line-600">            <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">x</span><span class="p">),</span> <span class="n">output</span><span class="o">.</span><span class="n">width</span><span class="p">),</span>
+</span><span id="line-601">            <span class="p">(</span><span class="nb">abs</span><span class="p">((</span><span class="n">b</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">w</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">w</span><span class="p">)),</span> <span class="n">output</span><span class="o">.</span><span class="n">width</span><span class="p">),</span>
+</span><span id="line-602">            <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">y</span><span class="p">),</span> <span class="n">output</span><span class="o">.</span><span class="n">height</span><span class="p">),</span>
+</span><span id="line-603">            <span class="p">(</span><span class="nb">abs</span><span class="p">((</span><span class="n">b</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">h</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">h</span><span class="p">)),</span> <span class="n">output</span><span class="o">.</span><span class="n">height</span><span class="p">),</span>
+</span><span id="line-604">        <span class="p">):</span>
+</span><span id="line-605">            <span class="n">fastest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+</span><span id="line-606">                <span class="n">fastest</span><span class="p">,</span> <span class="n">da</span> <span class="o">/</span> <span class="n">n</span> <span class="o">*</span> <span class="n">dim</span>
+</span><span id="line-607">            <span class="p">)</span>  <span class="c1"># source px per frame, a source about delivery size</span>
+</span><span id="line-608">        <span class="k">if</span> <span class="n">fastest</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>  <span class="c1"># a hold does not move, so it cannot judder</span>
+</span><span id="line-609">            <span class="n">slowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">slowest</span><span class="p">,</span> <span class="n">fastest</span><span class="p">)</span>
+</span><span id="line-610">    <span class="k">if</span> <span class="n">slowest</span> <span class="o">&gt;=</span> <span class="n">SLOW_MOVE_PX_PER_FRAME</span><span class="p">:</span>  <span class="c1"># no moving segment, or all of them fast</span>
+</span><span id="line-611">        <span class="k">return</span> <span class="mi">1</span>
+</span><span id="line-612">    <span class="k">if</span> <span class="n">cap</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+</span><span id="line-613">        <span class="k">return</span> <span class="mi">1</span>
+</span><span id="line-614">    <span class="n">w_min</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">w</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">)</span>
+</span><span id="line-615">    <span class="c1"># (3 for any real zoom: 2x leaves steps just over half a pixel; ``oversample=2`` is the</span>
+</span><span id="line-616">    <span class="c1"># cheaper choice when that is enough)</span>
+</span><span id="line-617">    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">cap</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">STEP_TARGET_PX</span> <span class="o">*</span> <span class="n">w_min</span><span class="p">))))</span></div>
+
+</span><span id="line-618">
+</span><span id="line-619">
 <div class="viewcode-block" id="compile_motion">
 <a class="viewcode-back" href="../../_autosummary/looks.motion.html#looks.compile_motion">[docs]</a>
-</span><span id="line-549"><span class="k">def</span><span class="w"> </span><span class="nf">compile_motion</span><span class="p">(</span>
-</span><span id="line-550">    <span class="n">keyframes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">],</span>
-</span><span id="line-551">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-552">    <span class="n">output</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Size</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-553">    <span class="n">fps</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-554">    <span class="n">aspect_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">ASPECT_TOLERANCE</span><span class="p">,</span>
-</span><span id="line-555"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-556"><span class="w">    </span><span class="sd">"""A camera path to an ffmpeg fragment, filter chosen by what the path does.</span>
-</span><span id="line-557">
-</span><span id="line-558"><span class="sd">    The one entry point. Which filter is not a caller's decision, because it is</span>
-</span><span id="line-559"><span class="sd">    not a matter of taste — it follows from whether the window's size varies,</span>
-</span><span id="line-560"><span class="sd">    and getting it wrong is a configure-time error or a silent retime.</span>
-</span><span id="line-561">
-</span><span id="line-562"><span class="sd">    A static window needs no clock:</span>
-</span><span id="line-563">
-</span><span id="line-564"><span class="sd">    &gt;&gt;&gt; compile_motion([Keyframe(0, Window(0, 0, 0.5, 0.5))])</span>
-</span><span id="line-565"><span class="sd">    "crop=w='iw*0.5':h='ih*0.5':x='iw*0':y='ih*0'"</span>
-</span><span id="line-566">
-</span><span id="line-567"><span class="sd">    A pan compiles to ``crop`` and needs nothing else:</span>
-</span><span id="line-568">
-</span><span id="line-569"><span class="sd">    &gt;&gt;&gt; print(compile_motion([</span>
-</span><span id="line-570"><span class="sd">    ...     Keyframe(0.0, Window(0.0, 0.0, 0.5, 1.0)),</span>
-</span><span id="line-571"><span class="sd">    ...     Keyframe(2.0, Window(0.5, 0.0, 0.5, 1.0)),</span>
-</span><span id="line-572"><span class="sd">    ... ]))</span>
-</span><span id="line-573"><span class="sd">    setpts=PTS-STARTPTS,crop=w='iw*0.5':h='ih*1':x='iw*(0+(0.5)*min(max((t-0)/2,0),1))':y='ih*0'</span>
-</span><span id="line-574">
-</span><span id="line-575"><span class="sd">    A pan given a delivery size is scaled to it, because ``crop`` otherwise</span>
-</span><span id="line-576"><span class="sd">    emits the window's own odd-numbered pixel size and the encoder refuses:</span>
-</span><span id="line-577">
-</span><span id="line-578"><span class="sd">    &gt;&gt;&gt; compile_motion(</span>
-</span><span id="line-579"><span class="sd">    ...     [Keyframe(0.0, Window(0.0, 0.0, 0.5, 1.0)),</span>
-</span><span id="line-580"><span class="sd">    ...      Keyframe(2.0, Window(0.5, 0.0, 0.5, 1.0))],</span>
-</span><span id="line-581"><span class="sd">    ...     output=Size(1280, 720),</span>
-</span><span id="line-582"><span class="sd">    ... ).endswith(",scale=1280:720")</span>
-</span><span id="line-583"><span class="sd">    True</span>
-</span><span id="line-584">
-</span><span id="line-585"><span class="sd">    A zoom compiles to ``zoompan``, and must be told the delivery size and the</span>
-</span><span id="line-586"><span class="sd">    source's rate:</span>
-</span><span id="line-587">
-</span><span id="line-588"><span class="sd">    &gt;&gt;&gt; fragment = compile_motion(</span>
-</span><span id="line-589"><span class="sd">    ...     [Keyframe(0, Window.full()), Keyframe(3, Window(0.1, 0.1, 0.8, 0.8))],</span>
-</span><span id="line-590"><span class="sd">    ...     output=Size(1280, 720), fps=25,</span>
-</span><span id="line-591"><span class="sd">    ... )</span>
-</span><span id="line-592"><span class="sd">    &gt;&gt;&gt; fragment.startswith("zoompan=d=1:s=1280x720:fps=25:")</span>
-</span><span id="line-593"><span class="sd">    True</span>
-</span><span id="line-594">
-</span><span id="line-595"><span class="sd">    A zooming path whose windows are not the source's shape — the Ken Burns</span>
-</span><span id="line-596"><span class="sd">    case, a 4:3 still delivered at 16:9 — is **reframed** rather than refused:</span>
-</span><span id="line-597"><span class="sd">    a static crop to the windows' aspect is emitted first, and the motion runs</span>
-</span><span id="line-598"><span class="sd">    inside it. See :func:`reframe`.</span>
-</span><span id="line-599">
-</span><span id="line-600"><span class="sd">    &gt;&gt;&gt; compile_motion(</span>
-</span><span id="line-601"><span class="sd">    ...     [Keyframe(0.0, Window(0.0, 0.2, 1.0, 0.5)),</span>
-</span><span id="line-602"><span class="sd">    ...      Keyframe(2.0, Window(0.1, 0.3, 0.8, 0.4))],</span>
-</span><span id="line-603"><span class="sd">    ...     output=Size(1920, 1080), fps=25,</span>
-</span><span id="line-604"><span class="sd">    ... ).startswith("crop=")</span>
-</span><span id="line-605"><span class="sd">    True</span>
-</span><span id="line-606">
-</span><span id="line-607"><span class="sd">    Raises:</span>
-</span><span id="line-608"><span class="sd">        MotionError: If a zoom is asked for without ``output`` and ``fps``.</span>
-</span><span id="line-609"><span class="sd">            They are not defaultable: ``zoompan``'s own ``fps`` default retimes</span>
-</span><span id="line-610"><span class="sd">            the clip, and there is no honest guess for a delivery size.</span>
-</span><span id="line-611"><span class="sd">    """</span>
-</span><span id="line-612">    <span class="n">frames</span> <span class="o">=</span> <span class="n">_check</span><span class="p">(</span><span class="n">keyframes</span><span class="p">)</span>
-</span><span id="line-613">    <span class="k">if</span> <span class="ow">not</span> <span class="n">zooms</span><span class="p">(</span><span class="n">frames</span><span class="p">):</span>
-</span><span id="line-614">        <span class="n">fragment</span> <span class="o">=</span> <span class="n">crop_fragment</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-</span><span id="line-615">        <span class="k">if</span> <span class="n">output</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-616">            <span class="c1"># `crop` emits the window's own pixel size, which is arbitrary: a</span>
-</span><span id="line-617">            <span class="c1"># drift over a 640x480 source emitted 575x431 and libx264 refused</span>
-</span><span id="line-618">            <span class="c1"># it outright ("width not divisible by 2"). Scaling to the delivery</span>
-</span><span id="line-619">            <span class="c1"># size is what every caller wants anyway, and doing it here means no</span>
-</span><span id="line-620">            <span class="c1"># consumer has to rediscover that failure.</span>
-</span><span id="line-621">            <span class="n">fragment</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">",scale=</span><span class="si">{</span><span class="n">output</span><span class="o">.</span><span class="n">width</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">output</span><span class="o">.</span><span class="n">height</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-622">        <span class="k">return</span> <span class="n">fragment</span>
-</span><span id="line-623">    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-624">        <span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"output"</span><span class="p">,</span> <span class="n">output</span><span class="p">),</span> <span class="p">(</span><span class="s2">"fps"</span><span class="p">,</span> <span class="n">fps</span><span class="p">))</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-625">    <span class="p">]</span>
-</span><span id="line-626">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
-</span><span id="line-627">        <span class="k">raise</span> <span class="n">MotionError</span><span class="p">(</span>
-</span><span id="line-628">            <span class="sa">f</span><span class="s2">"this path zooms, so it compiles to `zoompan`, which needs "</span>
-</span><span id="line-629">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">' and '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">. Neither is defaultable: zoompan's own "</span>
-</span><span id="line-630">            <span class="s2">"fps default silently retimes the clip, and a delivery size cannot "</span>
-</span><span id="line-631">            <span class="s2">"be guessed."</span>
-</span><span id="line-632">        <span class="p">)</span>
-</span><span id="line-633">    <span class="k">assert</span> <span class="n">output</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fps</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># narrowed by `missing`</span>
-</span><span id="line-634">    <span class="n">crop</span><span class="p">,</span> <span class="n">moved</span> <span class="o">=</span> <span class="n">reframe</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">aspect_tolerance</span><span class="o">=</span><span class="n">aspect_tolerance</span><span class="p">)</span>
-</span><span id="line-635">    <span class="n">fragment</span> <span class="o">=</span> <span class="n">zoompan_fragment</span><span class="p">(</span>
-</span><span id="line-636">        <span class="n">moved</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">output</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span> <span class="n">aspect_tolerance</span><span class="o">=</span><span class="n">aspect_tolerance</span>
-</span><span id="line-637">    <span class="p">)</span>
-</span><span id="line-638">    <span class="k">if</span> <span class="n">crop</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-639">        <span class="k">return</span> <span class="n">fragment</span>
-</span><span id="line-640">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">crop_fragment</span><span class="p">([</span><span class="n">Keyframe</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">crop</span><span class="p">)])</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">fragment</span><span class="si">}</span><span class="s2">"</span></div>
+</span><span id="line-620"><span class="k">def</span><span class="w"> </span><span class="nf">compile_motion</span><span class="p">(</span>
+</span><span id="line-621">    <span class="n">keyframes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">],</span>
+</span><span id="line-622">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-623">    <span class="n">output</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Size</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-624">    <span class="n">fps</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-625">    <span class="n">aspect_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">ASPECT_TOLERANCE</span><span class="p">,</span>
+</span><span id="line-626">    <span class="n">oversample</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+</span><span id="line-627"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-628"><span class="w">    </span><span class="sd">"""A camera path to an ffmpeg fragment, filter chosen by what the path does.</span>
+</span><span id="line-629">
+</span><span id="line-630"><span class="sd">    The one entry point. Which filter is not a caller's decision, because it is</span>
+</span><span id="line-631"><span class="sd">    not a matter of taste — it follows from whether the window's size varies,</span>
+</span><span id="line-632"><span class="sd">    and getting it wrong is a configure-time error or a silent retime.</span>
+</span><span id="line-633">
+</span><span id="line-634"><span class="sd">    A static window needs no clock:</span>
+</span><span id="line-635">
+</span><span id="line-636"><span class="sd">    &gt;&gt;&gt; compile_motion([Keyframe(0, Window(0, 0, 0.5, 0.5))])</span>
+</span><span id="line-637"><span class="sd">    "crop=w='iw*0.5':h='ih*0.5':x='iw*0':y='ih*0'"</span>
+</span><span id="line-638">
+</span><span id="line-639"><span class="sd">    A pan compiles to ``crop`` and needs nothing else:</span>
+</span><span id="line-640">
+</span><span id="line-641"><span class="sd">    &gt;&gt;&gt; print(compile_motion([</span>
+</span><span id="line-642"><span class="sd">    ...     Keyframe(0.0, Window(0.0, 0.0, 0.5, 1.0)),</span>
+</span><span id="line-643"><span class="sd">    ...     Keyframe(2.0, Window(0.5, 0.0, 0.5, 1.0)),</span>
+</span><span id="line-644"><span class="sd">    ... ]))</span>
+</span><span id="line-645"><span class="sd">    setpts=PTS-STARTPTS,crop=w='iw*0.5':h='ih*1':x='iw*(0+(0.5)*min(max((t-0)/2,0),1))':y='ih*0'</span>
+</span><span id="line-646">
+</span><span id="line-647"><span class="sd">    A pan given a delivery size is scaled to it, because ``crop`` otherwise</span>
+</span><span id="line-648"><span class="sd">    emits the window's own odd-numbered pixel size and the encoder refuses:</span>
+</span><span id="line-649">
+</span><span id="line-650"><span class="sd">    &gt;&gt;&gt; compile_motion(</span>
+</span><span id="line-651"><span class="sd">    ...     [Keyframe(0.0, Window(0.0, 0.0, 0.5, 1.0)),</span>
+</span><span id="line-652"><span class="sd">    ...      Keyframe(2.0, Window(0.5, 0.0, 0.5, 1.0))],</span>
+</span><span id="line-653"><span class="sd">    ...     output=Size(1280, 720),</span>
+</span><span id="line-654"><span class="sd">    ... ).endswith(",scale=1280:720")</span>
+</span><span id="line-655"><span class="sd">    True</span>
+</span><span id="line-656">
+</span><span id="line-657"><span class="sd">    A zoom compiles to ``zoompan``, and must be told the delivery size and the</span>
+</span><span id="line-658"><span class="sd">    source's rate:</span>
+</span><span id="line-659">
+</span><span id="line-660"><span class="sd">    &gt;&gt;&gt; fragment = compile_motion(</span>
+</span><span id="line-661"><span class="sd">    ...     [Keyframe(0, Window.full()), Keyframe(3, Window(0.1, 0.1, 0.8, 0.8))],</span>
+</span><span id="line-662"><span class="sd">    ...     output=Size(1280, 720), fps=25,</span>
+</span><span id="line-663"><span class="sd">    ... )</span>
+</span><span id="line-664"><span class="sd">    &gt;&gt;&gt; fragment.startswith("zoompan=d=1:s=1280x720:fps=25:")</span>
+</span><span id="line-665"><span class="sd">    True</span>
+</span><span id="line-666">
+</span><span id="line-667"><span class="sd">    A zooming path whose windows are not the source's shape — the Ken Burns</span>
+</span><span id="line-668"><span class="sd">    case, a 4:3 still delivered at 16:9 — is **reframed** rather than refused:</span>
+</span><span id="line-669"><span class="sd">    a static crop to the windows' aspect is emitted first, and the motion runs</span>
+</span><span id="line-670"><span class="sd">    inside it. See :func:`reframe`.</span>
+</span><span id="line-671">
+</span><span id="line-672"><span class="sd">    &gt;&gt;&gt; compile_motion(</span>
+</span><span id="line-673"><span class="sd">    ...     [Keyframe(0.0, Window(0.0, 0.2, 1.0, 0.5)),</span>
+</span><span id="line-674"><span class="sd">    ...      Keyframe(2.0, Window(0.1, 0.3, 0.8, 0.4))],</span>
+</span><span id="line-675"><span class="sd">    ...     output=Size(1920, 1080), fps=25,</span>
+</span><span id="line-676"><span class="sd">    ... ).startswith("crop=")</span>
+</span><span id="line-677"><span class="sd">    True</span>
+</span><span id="line-678">
+</span><span id="line-679"><span class="sd">    A slow zoom can be **oversampled** (looks#84): ``zoompan`` rounds its window to whole</span>
+</span><span id="line-680"><span class="sd">    input pixels, so a push that moves under a pixel per frame judders. A ``scale`` to</span>
+</span><span id="line-681"><span class="sd">    ``k`` times the delivery size is put ahead of it so each step falls under half an</span>
+</span><span id="line-682"><span class="sd">    output pixel. ``oversample="auto"`` does so when some moving segment is slow, with</span>
+</span><span id="line-683"><span class="sd">    ``k`` from :func:`oversample_factor` (at most :data:`MAX_AUTO_OVERSAMPLE`); an</span>
+</span><span id="line-684"><span class="sd">    integer forces that factor (a pan, which compiles to ``crop``, ignores it). The default is ``1`` (off) for now, because the scale</span>
+</span><span id="line-685"><span class="sd">    makes even an unmoved frame differ slightly from the source and consumers assert on</span>
+</span><span id="line-686"><span class="sd">    the fragment's shape; it becomes ``"auto"`` once they allow for it. Costs ``k`` squared</span>
+</span><span id="line-687"><span class="sd">    pixels through ``zoompan``.</span>
+</span><span id="line-688">
+</span><span id="line-689"><span class="sd">    &gt;&gt;&gt; slow = compile_motion(</span>
+</span><span id="line-690"><span class="sd">    ...     [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))],</span>
+</span><span id="line-691"><span class="sd">    ...     output=Size(1920, 1080), fps=24, oversample="auto",</span>
+</span><span id="line-692"><span class="sd">    ... )</span>
+</span><span id="line-693"><span class="sd">    &gt;&gt;&gt; slow.startswith("scale=5760:3240:flags=bicubic,zoompan=")</span>
+</span><span id="line-694"><span class="sd">    True</span>
+</span><span id="line-695">
+</span><span id="line-696"><span class="sd">    Raises:</span>
+</span><span id="line-697"><span class="sd">        MotionError: If a zoom is asked for without ``output`` and ``fps``.</span>
+</span><span id="line-698"><span class="sd">            They are not defaultable: ``zoompan``'s own ``fps`` default retimes</span>
+</span><span id="line-699"><span class="sd">            the clip, and there is no honest guess for a delivery size. Also if</span>
+</span><span id="line-700"><span class="sd">            ``oversample`` is neither ``"auto"`` nor a positive integer.</span>
+</span><span id="line-701"><span class="sd">    """</span>
+</span><span id="line-702">    <span class="n">frames</span> <span class="o">=</span> <span class="n">_check</span><span class="p">(</span><span class="n">keyframes</span><span class="p">)</span>
+</span><span id="line-703">    <span class="k">if</span> <span class="n">oversample</span> <span class="o">!=</span> <span class="s2">"auto"</span> <span class="ow">and</span> <span class="p">(</span>
+</span><span id="line-704">        <span class="nb">isinstance</span><span class="p">(</span><span class="n">oversample</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+</span><span id="line-705">        <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">oversample</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
+</span><span id="line-706">        <span class="ow">or</span> <span class="n">oversample</span> <span class="o">&lt;</span> <span class="mi">1</span>
+</span><span id="line-707">    <span class="p">):</span>
+</span><span id="line-708">        <span class="k">raise</span> <span class="n">MotionError</span><span class="p">(</span>
+</span><span id="line-709">            <span class="sa">f</span><span class="s2">"oversample must be 'auto' or a positive integer, got </span><span class="si">{</span><span class="n">oversample</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span id="line-710">        <span class="p">)</span>
+</span><span id="line-711">    <span class="k">if</span> <span class="ow">not</span> <span class="n">zooms</span><span class="p">(</span><span class="n">frames</span><span class="p">):</span>
+</span><span id="line-712">        <span class="n">fragment</span> <span class="o">=</span> <span class="n">crop_fragment</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+</span><span id="line-713">        <span class="k">if</span> <span class="n">output</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-714">            <span class="c1"># `crop` emits the window's own pixel size, which is arbitrary: a</span>
+</span><span id="line-715">            <span class="c1"># drift over a 640x480 source emitted 575x431 and libx264 refused</span>
+</span><span id="line-716">            <span class="c1"># it outright ("width not divisible by 2"). Scaling to the delivery</span>
+</span><span id="line-717">            <span class="c1"># size is what every caller wants anyway, and doing it here means no</span>
+</span><span id="line-718">            <span class="c1"># consumer has to rediscover that failure.</span>
+</span><span id="line-719">            <span class="n">fragment</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">",scale=</span><span class="si">{</span><span class="n">output</span><span class="o">.</span><span class="n">width</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">output</span><span class="o">.</span><span class="n">height</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-720">        <span class="k">return</span> <span class="n">fragment</span>
+</span><span id="line-721">    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-722">        <span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"output"</span><span class="p">,</span> <span class="n">output</span><span class="p">),</span> <span class="p">(</span><span class="s2">"fps"</span><span class="p">,</span> <span class="n">fps</span><span class="p">))</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-723">    <span class="p">]</span>
+</span><span id="line-724">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span id="line-725">        <span class="k">raise</span> <span class="n">MotionError</span><span class="p">(</span>
+</span><span id="line-726">            <span class="sa">f</span><span class="s2">"this path zooms, so it compiles to `zoompan`, which needs "</span>
+</span><span id="line-727">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">' and '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">. Neither is defaultable: zoompan's own "</span>
+</span><span id="line-728">            <span class="s2">"fps default silently retimes the clip, and a delivery size cannot "</span>
+</span><span id="line-729">            <span class="s2">"be guessed."</span>
+</span><span id="line-730">        <span class="p">)</span>
+</span><span id="line-731">    <span class="k">assert</span> <span class="n">output</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">fps</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># narrowed by `missing`</span>
+</span><span id="line-732">    <span class="n">crop</span><span class="p">,</span> <span class="n">moved</span> <span class="o">=</span> <span class="n">reframe</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">aspect_tolerance</span><span class="o">=</span><span class="n">aspect_tolerance</span><span class="p">)</span>
+</span><span id="line-733">    <span class="n">fragment</span> <span class="o">=</span> <span class="n">zoompan_fragment</span><span class="p">(</span>
+</span><span id="line-734">        <span class="n">moved</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">output</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span> <span class="n">aspect_tolerance</span><span class="o">=</span><span class="n">aspect_tolerance</span>
+</span><span id="line-735">    <span class="p">)</span>
+</span><span id="line-736">    <span class="n">k</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-737">        <span class="n">oversample_factor</span><span class="p">(</span><span class="n">moved</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">output</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">)</span>
+</span><span id="line-738">        <span class="k">if</span> <span class="n">oversample</span> <span class="o">==</span> <span class="s2">"auto"</span>
+</span><span id="line-739">        <span class="k">else</span> <span class="n">oversample</span>
+</span><span id="line-740">    <span class="p">)</span>
+</span><span id="line-741">    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="line-742">        <span class="n">fragment</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-743">            <span class="sa">f</span><span class="s2">"scale=</span><span class="si">{</span><span class="n">output</span><span class="o">.</span><span class="n">width</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">output</span><span class="o">.</span><span class="n">height</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="si">}</span><span class="s2">:flags=bicubic,</span><span class="si">{</span><span class="n">fragment</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-744">        <span class="p">)</span>
+</span><span id="line-745">    <span class="k">if</span> <span class="n">crop</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-746">        <span class="k">return</span> <span class="n">fragment</span>
+</span><span id="line-747">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">crop_fragment</span><span class="p">([</span><span class="n">Keyframe</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">crop</span><span class="p">)])</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">fragment</span><span class="si">}</span><span class="s2">"</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -872,7 +982,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=4f34e5f2"></script>
+    <script src="../../_static/documentation_options.js?v=0356c229"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
