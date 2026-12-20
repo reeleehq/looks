@@ -546,9 +546,10 @@ def zoompan_fragment(
     )
 
 
-#: A move whose fastest window edge travels less than this many OUTPUT pixels per frame
-#: is "slow": ``zoompan`` rounds the window's ``x``/``y`` to whole pixels of its INPUT, so
-#: most frames repeat and the window then jumps (a judder, not a glide; looks#84).
+#: A move whose fastest window edge travels less than this many SOURCE pixels per frame
+#: is "slow" (the source taken to be about the delivery size): ``zoompan`` rounds the
+#: window's ``x``/``y`` to whole pixels of its INPUT, so frames repeat and the window then
+#: jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84).
 SLOW_MOVE_PX_PER_FRAME = 1.0
 
 #: The largest input scale ``oversample="auto"`` picks. Each step of the move should fall
@@ -594,7 +595,6 @@ def oversample_factor(
         n = (b.t - a.t) * fps  # frames in the segment
         if n <= 0:
             continue
-        w = min(a.window.w, b.window.w)
         fastest = 0.0
         for da, dim in (
             (abs(b.window.x - a.window.x), output.width),
@@ -602,10 +602,12 @@ def oversample_factor(
             (abs(b.window.y - a.window.y), output.height),
             (abs((b.window.y + b.window.h) - (a.window.y + a.window.h)), output.height),
         ):
-            fastest = max(fastest, da / n * dim / w)
+            fastest = max(fastest, da / n * dim)  # source px per frame, a source about delivery size
         if fastest > 0.0:  # a hold does not move, so it cannot judder
             slowest = min(slowest, fastest)
     if slowest >= SLOW_MOVE_PX_PER_FRAME:  # no moving segment, or all of them fast
+        return 1
+    if cap < 2:
         return 1
     w_min = min(k.window.w for k in frames)
     # (3 for any real zoom: 2x leaves steps just over half a pixel; ``oversample=2`` is the
@@ -677,7 +679,7 @@ def compile_motion(
     ``k`` times the delivery size is put ahead of it so each step falls under half an
     output pixel. ``oversample="auto"`` does so when some moving segment is slow, with
     ``k`` from :func:`oversample_factor` (at most :data:`MAX_AUTO_OVERSAMPLE`); an
-    integer forces that factor. The default is ``1`` (off) for now, because the scale
+    integer forces that factor (a pan, which compiles to ``crop``, ignores it). The default is ``1`` (off) for now, because the scale
     makes even an unmoved frame differ slightly from the source and consumers assert on
     the fragment's shape; it becomes ``"auto"`` once they allow for it. Costs ``k`` squared
     pixels through ``zoompan``.

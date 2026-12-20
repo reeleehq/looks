@@ -730,6 +730,19 @@ class TestSlowMovesAreOversampled:
         still = [Keyframe(0, Window(0.1, 0.1, 0.5, 0.5)), Keyframe(2, Window(0.1, 0.1, 0.5, 0.5))]
         assert oversample_factor(still, output=self.OUT, fps=24) == 1
 
+    def test_a_slow_drift_inside_a_deep_zoom_is_slow(self):
+        # a 0.2 window drifting 0.4 source px per frame: the rounding shows as 5 px jumps
+        deep = [
+            Keyframe(0, Window(0.4, 0.4, 0.2, 0.2)),
+            Keyframe(10, Window(0.4 + 0.00025, 0.4 + 0.00025, 0.2, 0.2)),
+            Keyframe(10.1, Window(0.45, 0.45, 0.1, 0.1)),
+        ]
+        assert oversample_factor(deep, output=self.OUT, fps=24) > 1
+
+    @pytest.mark.parametrize("cap", [1, 0, -3])
+    def test_a_cap_below_two_means_no_oversampling(self, cap):
+        assert oversample_factor(self.SLOW, output=self.OUT, fps=24, cap=cap) == 1
+
     def test_a_fast_segment_does_not_hide_a_slow_one(self):
         # a slow push, then a fast one (an eased path has slow tails by construction)
         mixed = [
