@@ -705,11 +705,13 @@ class TestSlowMovesAreOversampled:
     FAST = [Keyframe(0, Window.full()), Keyframe(1, Window(0.2, 0.2, 0.6, 0.6))]
 
     def test_a_slow_push_gets_a_scale_ahead_of_zoompan(self):
-        frag = compile_motion(self.SLOW, output=self.OUT, fps=24)
+        frag = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample="auto")
         assert frag.startswith("scale=1920:1080:flags=bicubic,zoompan=")
 
     def test_a_fast_move_and_an_explicit_one_are_left_as_asked(self):
-        assert compile_motion(self.FAST, output=self.OUT, fps=24).startswith("zoompan=")
+        assert compile_motion(self.FAST, output=self.OUT, fps=24, oversample="auto").startswith("zoompan=")
+        # off unless asked, so existing callers see the fragment they always got
+        assert compile_motion(self.SLOW, output=self.OUT, fps=24).startswith("zoompan=")
         assert compile_motion(
             self.SLOW, output=self.OUT, fps=24, oversample=1
         ).startswith("zoompan=")
@@ -727,6 +729,22 @@ class TestSlowMovesAreOversampled:
         assert oversample_factor(deep, output=self.OUT, fps=24, cap=6) == 6
         still = [Keyframe(0, Window(0.1, 0.1, 0.5, 0.5)), Keyframe(2, Window(0.1, 0.1, 0.5, 0.5))]
         assert oversample_factor(still, output=self.OUT, fps=24) == 1
+
+    def test_a_fast_segment_does_not_hide_a_slow_one(self):
+        # a slow push, then a fast one (an eased path has slow tails by construction)
+        mixed = [
+            Keyframe(0, Window.full()),
+            Keyframe(10, Window(0.01, 0.01, 0.98, 0.98)),
+            Keyframe(10.5, Window(0.3, 0.3, 0.4, 0.4)),
+        ]
+        assert oversample_factor(mixed, output=self.OUT, fps=24) > 1
+        # a hold between moves does not count as a slow move
+        held = [
+            Keyframe(0, Window(0.1, 0.1, 0.5, 0.5)),
+            Keyframe(5, Window(0.1, 0.1, 0.5, 0.5)),
+            Keyframe(6, Window(0.3, 0.3, 0.4, 0.4)),
+        ]
+        assert oversample_factor(held, output=self.OUT, fps=24) == 1
 
     def test_the_rendered_push_never_repeats_a_frame(self, tmp_path):
         _ffmpeg_or_skip()

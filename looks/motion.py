@@ -588,12 +588,14 @@ def oversample_factor(
     frames = _check(keyframes)
     if fps <= 0:
         raise MotionError(f"fps must be positive; got {_num(fps)}")
-    fastest = 0.0
+    slowest = math.inf  # the slowest MOVING segment decides: a fast one elsewhere (or
+    # an eased path's fast middle) does not cure the judder of a slow one
     for a, b in zip(frames, frames[1:]):
         n = (b.t - a.t) * fps  # frames in the segment
         if n <= 0:
             continue
         w = min(a.window.w, b.window.w)
+        fastest = 0.0
         for da, dim in (
             (abs(b.window.x - a.window.x), output.width),
             (abs((b.window.x + b.window.w) - (a.window.x + a.window.w)), output.width),
@@ -601,9 +603,13 @@ def oversample_factor(
             (abs((b.window.y + b.window.h) - (a.window.y + a.window.h)), output.height),
         ):
             fastest = max(fastest, da / n * dim / w)
-    if fastest == 0.0 or fastest >= SLOW_MOVE_PX_PER_FRAME:
+        if fastest > 0.0:  # a hold does not move, so it cannot judder
+            slowest = min(slowest, fastest)
+    if slowest >= SLOW_MOVE_PX_PER_FRAME:  # no moving segment, or all of them fast
         return 1
     w_min = min(k.window.w for k in frames)
+    # (3 for any real zoom: 2x leaves steps just over half a pixel; ``oversample=2`` is the
+    # cheaper choice when that is enough)
     return max(2, min(cap, math.ceil(1.0 / (STEP_TARGET_PX * w_min))))
 
 
@@ -613,7 +619,7 @@ def compile_motion(
     output: Optional[Size] = None,
     fps: Optional[float] = None,
     aspect_tolerance: float = ASPECT_TOLERANCE,
-    oversample: Union[int, str] = "auto",
+    oversample: Union[int, str] = 1,
 ) -> str:
     """A camera path to an ffmpeg fragment, filter chosen by what the path does.
 
@@ -666,16 +672,19 @@ def compile_motion(
     ... ).startswith("crop=")
     True
 
-    A slow zoom is **oversampled** (looks#84): ``zoompan`` rounds its window to whole
+    A slow zoom can be **oversampled** (looks#84): ``zoompan`` rounds its window to whole
     input pixels, so a push that moves under a pixel per frame judders. A ``scale`` to
     ``k`` times the delivery size is put ahead of it so each step falls under half an
-    output pixel. ``oversample="auto"`` (the default) does so only for a slow move, with
+    output pixel. ``oversample="auto"`` does so when some moving segment is slow, with
     ``k`` from :func:`oversample_factor` (at most :data:`MAX_AUTO_OVERSAMPLE`); an
-    integer forces that factor (``1`` switches it off).
+    integer forces that factor. The default is ``1`` (off) for now, because the scale
+    makes even an unmoved frame differ slightly from the source and consumers assert on
+    the fragment's shape; it becomes ``"auto"`` once they allow for it. Costs ``k`` squared
+    pixels through ``zoompan``.
 
     >>> slow = compile_motion(
     ...     [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))],
-    ...     output=Size(1920, 1080), fps=24,
+    ...     output=Size(1920, 1080), fps=24, oversample="auto",
     ... )
     >>> slow.startswith("scale=5760:3240:flags=bicubic,zoompan=")
     True
