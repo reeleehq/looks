@@ -66,7 +66,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional, Protocol, Sequence, runtime_checkable
+from typing import Optional, Protocol, Sequence, Union, runtime_checkable
 
 from looks.geometry import GeometryError, Size
 
@@ -546,12 +546,82 @@ def zoompan_fragment(
     )
 
 
+#: A move whose fastest window edge travels less than this many SOURCE pixels per frame
+#: is "slow" (the source taken to be about the delivery size): ``zoompan`` rounds the
+#: window's ``x``/``y`` to whole pixels of its INPUT, so frames repeat and the window then
+#: jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84).
+SLOW_MOVE_PX_PER_FRAME = 1.0
+
+#: The largest input scale ``oversample="auto"`` picks. Each step of the move should fall
+#: below half an output pixel, which a deep zoom would ask 20x for; the cost is the pixels
+#: through ``zoompan`` (k squared), so the automatic choice is capped and ``oversample=``
+#: is the way past it.
+MAX_AUTO_OVERSAMPLE = 4
+
+#: One input pixel, as a fraction of an output pixel, that a step may not exceed.
+STEP_TARGET_PX = 0.5
+
+
+def oversample_factor(
+    keyframes: Sequence[Keyframe],
+    *,
+    output: Size,
+    fps: float,
+    cap: int = MAX_AUTO_OVERSAMPLE,
+) -> int:
+    """The integer scale to give ``zoompan``'s input so a slow move glides (looks#84), or 1.
+
+    ``zoompan`` rounds the window corner to whole input pixels. When the fastest window
+    edge moves under :data:`SLOW_MOVE_PX_PER_FRAME` output pixels per frame, that rounding
+    shows. Scaling the input to ``k`` times the delivery size makes one rounding step
+    ``1 / (k * w)`` of an output pixel (``w`` the smallest window fraction), so ``k`` is
+    the smallest integer bringing that under :data:`STEP_TARGET_PX`, at most ``cap``.
+    A fast move, or a static one, needs none (1).
+
+    >>> out = Size(1920, 1080)
+    >>> slow = [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))]
+    >>> oversample_factor(slow, output=out, fps=24)
+    3
+    >>> fast = [Keyframe(0, Window.full()), Keyframe(1, Window(0.2, 0.2, 0.6, 0.6))]
+    >>> oversample_factor(fast, output=out, fps=24)
+    1
+    """
+    frames = _check(keyframes)
+    if fps <= 0:
+        raise MotionError(f"fps must be positive; got {_num(fps)}")
+    slowest = math.inf  # the slowest MOVING segment decides: a fast one elsewhere (or
+    # an eased path's fast middle) does not cure the judder of a slow one
+    for a, b in zip(frames, frames[1:]):
+        n = (b.t - a.t) * fps  # frames in the segment
+        if n <= 0:
+            continue
+        fastest = 0.0
+        for da, dim in (
+            (abs(b.window.x - a.window.x), output.width),
+            (abs((b.window.x + b.window.w) - (a.window.x + a.window.w)), output.width),
+            (abs(b.window.y - a.window.y), output.height),
+            (abs((b.window.y + b.window.h) - (a.window.y + a.window.h)), output.height),
+        ):
+            fastest = max(fastest, da / n * dim)  # source px per frame, a source about delivery size
+        if fastest > 0.0:  # a hold does not move, so it cannot judder
+            slowest = min(slowest, fastest)
+    if slowest >= SLOW_MOVE_PX_PER_FRAME:  # no moving segment, or all of them fast
+        return 1
+    if cap < 2:
+        return 1
+    w_min = min(k.window.w for k in frames)
+    # (3 for any real zoom: 2x leaves steps just over half a pixel; ``oversample=2`` is the
+    # cheaper choice when that is enough)
+    return max(2, min(cap, math.ceil(1.0 / (STEP_TARGET_PX * w_min))))
+
+
 def compile_motion(
     keyframes: Sequence[Keyframe],
     *,
     output: Optional[Size] = None,
     fps: Optional[float] = None,
     aspect_tolerance: float = ASPECT_TOLERANCE,
+    oversample: Union[int, str] = 1,
 ) -> str:
     """A camera path to an ffmpeg fragment, filter chosen by what the path does.
 
@@ -604,12 +674,38 @@ def compile_motion(
     ... ).startswith("crop=")
     True
 
+    A slow zoom can be **oversampled** (looks#84): ``zoompan`` rounds its window to whole
+    input pixels, so a push that moves under a pixel per frame judders. A ``scale`` to
+    ``k`` times the delivery size is put ahead of it so each step falls under half an
+    output pixel. ``oversample="auto"`` does so when some moving segment is slow, with
+    ``k`` from :func:`oversample_factor` (at most :data:`MAX_AUTO_OVERSAMPLE`); an
+    integer forces that factor (a pan, which compiles to ``crop``, ignores it). The default is ``1`` (off) for now, because the scale
+    makes even an unmoved frame differ slightly from the source and consumers assert on
+    the fragment's shape; it becomes ``"auto"`` once they allow for it. Costs ``k`` squared
+    pixels through ``zoompan``.
+
+    >>> slow = compile_motion(
+    ...     [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))],
+    ...     output=Size(1920, 1080), fps=24, oversample="auto",
+    ... )
+    >>> slow.startswith("scale=5760:3240:flags=bicubic,zoompan=")
+    True
+
     Raises:
         MotionError: If a zoom is asked for without ``output`` and ``fps``.
             They are not defaultable: ``zoompan``'s own ``fps`` default retimes
-            the clip, and there is no honest guess for a delivery size.
+            the clip, and there is no honest guess for a delivery size. Also if
+            ``oversample`` is neither ``"auto"`` nor a positive integer.
     """
     frames = _check(keyframes)
+    if oversample != "auto" and (
+        isinstance(oversample, bool)
+        or not isinstance(oversample, int)
+        or oversample < 1
+    ):
+        raise MotionError(
+            f"oversample must be 'auto' or a positive integer, got {oversample!r}"
+        )
     if not zooms(frames):
         fragment = crop_fragment(frames)
         if output is not None:
@@ -635,6 +731,15 @@ def compile_motion(
     fragment = zoompan_fragment(
         moved, output=output, fps=fps, aspect_tolerance=aspect_tolerance
     )
+    k = (
+        oversample_factor(moved, output=output, fps=fps)
+        if oversample == "auto"
+        else oversample
+    )
+    if k > 1:
+        fragment = (
+            f"scale={output.width * k}:{output.height * k}:flags=bicubic,{fragment}"
+        )
     if crop is None:
         return fragment
     return f"{crop_fragment([Keyframe(moved[0].t, crop)])},{fragment}"

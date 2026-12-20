@@ -29,6 +29,7 @@ from looks.motion import (
     compile_motion,
     crop_fragment,
     is_static,
+    oversample_factor,
     ramp,
     zoompan_fragment,
     zooms,
@@ -693,3 +694,89 @@ class TestTheAspectToleranceIsNotInert:
                 self._drifting(), fps=25, output=Size(640, 640),
                 aspect_tolerance=1e-9,
             )
+
+
+class TestSlowMovesAreOversampled:
+    """looks#84: ``zoompan`` rounds its window to whole input pixels, so a slow push
+    stalls and jumps. A slow move is scaled up first; a fast one is left alone."""
+
+    OUT = Size(640, 360)
+    SLOW = [Keyframe(0, Window.full()), Keyframe(2, Window(0.015, 0.015, 0.97, 0.97))]
+    FAST = [Keyframe(0, Window.full()), Keyframe(1, Window(0.2, 0.2, 0.6, 0.6))]
+
+    def test_a_slow_push_gets_a_scale_ahead_of_zoompan(self):
+        frag = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample="auto")
+        assert frag.startswith("scale=1920:1080:flags=bicubic,zoompan=")
+
+    def test_a_fast_move_and_an_explicit_one_are_left_as_asked(self):
+        assert compile_motion(self.FAST, output=self.OUT, fps=24, oversample="auto").startswith("zoompan=")
+        # off unless asked, so existing callers see the fragment they always got
+        assert compile_motion(self.SLOW, output=self.OUT, fps=24).startswith("zoompan=")
+        assert compile_motion(
+            self.SLOW, output=self.OUT, fps=24, oversample=1
+        ).startswith("zoompan=")
+        forced = compile_motion(self.FAST, output=self.OUT, fps=24, oversample=2)
+        assert forced.startswith("scale=1280:720:flags=bicubic,zoompan=")
+
+    @pytest.mark.parametrize("bad", [0, -1, 2.5, True, "lots"])
+    def test_a_bad_oversample_is_refused(self, bad):
+        with pytest.raises(MotionError, match="oversample"):
+            compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=bad)
+
+    def test_the_factor_is_capped_and_a_static_window_needs_none(self):
+        deep = [Keyframe(0, Window.full()), Keyframe(300, Window(0.45, 0.45, 0.1, 0.1))]
+        assert oversample_factor(deep, output=self.OUT, fps=24) == 4
+        assert oversample_factor(deep, output=self.OUT, fps=24, cap=6) == 6
+        still = [Keyframe(0, Window(0.1, 0.1, 0.5, 0.5)), Keyframe(2, Window(0.1, 0.1, 0.5, 0.5))]
+        assert oversample_factor(still, output=self.OUT, fps=24) == 1
+
+    def test_a_slow_drift_inside_a_deep_zoom_is_slow(self):
+        # a 0.2 window drifting 0.4 source px per frame: the rounding shows as 5 px jumps
+        deep = [
+            Keyframe(0, Window(0.4, 0.4, 0.2, 0.2)),
+            Keyframe(10, Window(0.4 + 0.00025, 0.4 + 0.00025, 0.2, 0.2)),
+            Keyframe(10.1, Window(0.45, 0.45, 0.1, 0.1)),
+        ]
+        assert oversample_factor(deep, output=self.OUT, fps=24) > 1
+
+    @pytest.mark.parametrize("cap", [1, 0, -3])
+    def test_a_cap_below_two_means_no_oversampling(self, cap):
+        assert oversample_factor(self.SLOW, output=self.OUT, fps=24, cap=cap) == 1
+
+    def test_a_fast_segment_does_not_hide_a_slow_one(self):
+        # a slow push, then a fast one (an eased path has slow tails by construction)
+        mixed = [
+            Keyframe(0, Window.full()),
+            Keyframe(10, Window(0.01, 0.01, 0.98, 0.98)),
+            Keyframe(10.5, Window(0.3, 0.3, 0.4, 0.4)),
+        ]
+        assert oversample_factor(mixed, output=self.OUT, fps=24) > 1
+        # a hold between moves does not count as a slow move
+        held = [
+            Keyframe(0, Window(0.1, 0.1, 0.5, 0.5)),
+            Keyframe(5, Window(0.1, 0.1, 0.5, 0.5)),
+            Keyframe(6, Window(0.3, 0.3, 0.4, 0.4)),
+        ]
+        assert oversample_factor(held, output=self.OUT, fps=24) == 1
+
+    def test_the_rendered_push_never_repeats_a_frame(self, tmp_path):
+        _ffmpeg_or_skip()
+        still = tmp_path / "still.png"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360",
+             "-frames:v", "1", str(still)],
+            check=True,
+        )
+
+        def repeats(oversample):
+            frag = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=oversample)
+            out = subprocess.run(
+                ["ffmpeg", "-v", "error", "-loop", "1", "-framerate", "24", "-t", "2",
+                 "-i", str(still), "-vf", frag, "-f", "framemd5", "-"],
+                capture_output=True, text=True, check=True,
+            ).stdout
+            md5s = [ln.split(",")[-1].strip() for ln in out.splitlines() if not ln.startswith("#")]
+            return sum(a == b for a, b in zip(md5s, md5s[1:]))
+
+        assert repeats("auto") == 0
+        assert repeats(1) > 0  # the judder this guards against (the test can fail)
