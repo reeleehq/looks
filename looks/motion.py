@@ -602,7 +602,9 @@ def oversample_factor(
             (abs(b.window.y - a.window.y), output.height),
             (abs((b.window.y + b.window.h) - (a.window.y + a.window.h)), output.height),
         ):
-            fastest = max(fastest, da / n * dim)  # source px per frame, a source about delivery size
+            fastest = max(
+                fastest, da / n * dim
+            )  # source px per frame, a source about delivery size
         if fastest > 0.0:  # a hold does not move, so it cannot judder
             slowest = min(slowest, fastest)
     if slowest >= SLOW_MOVE_PX_PER_FRAME:  # no moving segment, or all of them fast
