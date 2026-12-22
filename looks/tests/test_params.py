@@ -149,6 +149,31 @@ def test_the_plan_records_the_params_as_asked_not_with_defaults_filled_in():
     assert "alls=8" in plan.steps[0].payload["filter"]
 
 
+def test_the_motion_effect_oversamples_and_judges_by_its_clip():
+    """The clip is the source: the same push is enlarged on a small one only."""
+    from looks.spec import ClipSpec
+
+    params = {
+        "keyframes": [(0, (0, 0, 1, 1)), (10, (0.035, 0.035, 0.93, 0.93))],
+        "output": "640x360",
+        "oversample": "auto",
+    }
+
+    def fragment(width, height):
+        clip = ClipSpec(width=width, height=height, fps=24)
+        return REGISTRY.compiler("motion.ffmpeg.crop")(params, clip=clip)["filter"]
+
+    assert fragment(640, 360).startswith("scale=iw*3:ih*3:flags=bicubic,zoompan=")
+    assert fragment(2560, 1440).startswith("zoompan=")
+
+
+@pytest.mark.parametrize("bad", [0, 2.5, True, "lots", None])
+def test_the_motion_effect_refuses_a_bad_oversample(bad):
+    params = {"keyframes": [(0, (0, 0, 1, 1))], "oversample": bad}
+    with pytest.raises(ParamError, match="oversample"):
+        REGISTRY.check_params("motion", params)
+
+
 def test_a_stored_plans_params_are_enough_to_run_its_compiler():
     """`get_compiler(key)(step.params)` is how a plan becomes work again; the
     plan stores params as asked, defaults absent."""

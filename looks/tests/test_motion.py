@@ -12,15 +12,19 @@ Offline and free: every clip is synthesised with `lavfi`, and every process ends
 in `-f null -`.
 """
 
+import math
 import re
 import shutil
 import subprocess
+from fractions import Fraction
+from functools import partial
 
 import pytest
 
 from looks.geometry import Size
 from looks.motion import (
     MAX_ZOOM,
+    TIMEBASE_RESET,
     reframe,
     MIN_WINDOW_FRACTION,
     Keyframe,
@@ -696,6 +700,19 @@ class TestTheAspectToleranceIsNotInert:
             )
 
 
+def _repeated_frames(fragment, *, size, pix_fmt, seconds=2, fps=24):
+    """How many frames of a still run through ``fragment`` equal the one before."""
+    out = subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=s={size}:r={fps}:d=0.04",
+         "-vf", f"format={pix_fmt},loop=-1:1:0,setpts=N/{fps}/TB,"
+         f"trim=end_frame={seconds * fps},{fragment}", "-f", "framemd5", "-"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    md5s = [ln.split(",")[-1].strip() for ln in out.splitlines() if not ln.startswith("#")]
+    assert len(md5s) == seconds * fps
+    return sum(a == b for a, b in zip(md5s, md5s[1:]))
+
+
 class TestSlowMovesAreOversampled:
     """looks#84: ``zoompan`` rounds its window to whole input pixels, so a slow push
     stalls and jumps. A slow move is scaled up first; a fast one is left alone."""
@@ -706,7 +723,13 @@ class TestSlowMovesAreOversampled:
 
     def test_a_slow_push_gets_a_scale_ahead_of_zoompan(self):
         frag = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample="auto")
-        assert frag.startswith("scale=1920:1080:flags=bicubic,zoompan=")
+        # with no source size, ffmpeg works the multiple out
+        m = "max(1,ceil(max(1920/iw,1080/ih)-0.25))"
+        assert frag.startswith(f"scale=w='iw*{m}':h='ih*{m}':flags=bicubic,zoompan=")
+        known = compile_motion(
+            self.SLOW, output=self.OUT, fps=24, oversample="auto", source=self.OUT
+        )
+        assert known.startswith("scale=iw*3:ih*3:flags=bicubic,zoompan=")
 
     def test_a_fast_move_and_an_explicit_one_are_left_as_asked(self):
         assert compile_motion(self.FAST, output=self.OUT, fps=24, oversample="auto").startswith("zoompan=")
@@ -715,10 +738,18 @@ class TestSlowMovesAreOversampled:
         assert compile_motion(
             self.SLOW, output=self.OUT, fps=24, oversample=1
         ).startswith("zoompan=")
-        forced = compile_motion(self.FAST, output=self.OUT, fps=24, oversample=2)
-        assert forced.startswith("scale=1280:720:flags=bicubic,zoompan=")
+        forced = compile_motion(
+            self.FAST, output=self.OUT, fps=24, oversample=2, source=self.OUT
+        )
+        assert forced.startswith("scale=iw*2:ih*2:flags=bicubic,zoompan=")
 
-    @pytest.mark.parametrize("bad", [0, -1, 2.5, True, "lots"])
+    def test_any_whole_number_is_a_factor(self):
+        want = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=2)
+        for two in (2.0, Fraction(2)):  # numpy's ints are not ``int`` either
+            got = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=two)
+            assert got == want
+
+    @pytest.mark.parametrize("bad", [0, -1, 2.5, True, "lots", "2", None, math.inf, math.nan])
     def test_a_bad_oversample_is_refused(self, bad):
         with pytest.raises(MotionError, match="oversample"):
             compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=bad)
@@ -758,6 +789,105 @@ class TestSlowMovesAreOversampled:
             Keyframe(6, Window(0.3, 0.3, 0.4, 0.4)),
         ]
         assert oversample_factor(held, output=self.OUT, fps=24) == 1
+
+    def test_a_small_source_is_judged_by_its_own_pixels(self):
+        """1.3 delivery px per frame is fast on a 640-wide source and slow on a 160-wide one."""
+        push = [Keyframe(0, Window.full()), Keyframe(1, Window(0.05, 0.05, 0.9, 0.9))]
+        judge = partial(oversample_factor, push, output=self.OUT, fps=24)
+        assert judge() == judge(source=self.OUT) == 1
+        assert judge(source=Size(160, 90)) > 1
+
+    def test_a_source_that_has_the_pixels_is_never_scaled_down(self):
+        big = Size(5120, 2880)
+        assert oversample_factor(self.SLOW, output=self.OUT, fps=24, source=big) == 1
+        for asked in ("auto", 3):
+            assert compile_motion(
+                self.SLOW, output=self.OUT, fps=24, oversample=asked, source=big
+            ).startswith("zoompan=")
+
+    def test_the_factor_comes_from_the_slow_segments_alone(self):
+        # a slow push near the full frame, then a fast dive to a tenth of it
+        dive = [
+            Keyframe(0, Window.full()),
+            Keyframe(10, Window(0.01, 0.01, 0.98, 0.98)),
+            Keyframe(10.5, Window(0.45, 0.45, 0.1, 0.1)),
+        ]
+        assert oversample_factor(dive, output=self.OUT, fps=24, cap=50) == 3
+
+    def test_a_pan_is_judged_on_the_axis_it_moves_along(self):
+        down = [Keyframe(0, Window(0, 0, 1, 0.25)), Keyframe(10, Window(0, 0.02, 1, 0.25))]
+        assert oversample_factor(down, output=self.OUT, fps=24, cap=50) == 8
+
+    def test_a_reframed_zoom_is_judged_on_what_the_crop_leaves(self):
+        """The crop runs first, so the scale answers for the cropped frame's pixels."""
+        path = [
+            Keyframe(0, Window(0.0, 0.0, 0.5, 0.25)),
+            Keyframe(10, Window(0.005, 0.0025, 0.49, 0.245)),
+        ]
+        frag = compile_motion(
+            path, output=self.OUT, fps=24, oversample=2, source=Size(1280, 1440)
+        )
+        assert re.match(r"crop=.*,scale=iw\*2:ih\*2:flags=bicubic,zoompan=", frag)
+
+    PAN = [Keyframe(0, Window(0, 0, 0.5, 0.5)), Keyframe(2, Window(0.03, 0, 0.5, 0.5))]
+
+    def test_a_slow_pan_is_oversampled_and_comes_back_to_the_delivery_size(self):
+        plain = compile_motion(self.PAN, output=self.OUT)
+        assert compile_motion(self.PAN, output=self.OUT, oversample="auto") == plain
+        auto = compile_motion(
+            self.PAN, output=self.OUT, fps=24, oversample="auto", source=self.OUT
+        )
+        assert auto.startswith(f"scale=iw*4:ih*4:flags=bicubic,{TIMEBASE_RESET},crop=")
+        assert auto.endswith(":exact=1,scale=640:360")
+        # with no delivery size there is nothing to come back down to
+        assert compile_motion(self.PAN, oversample="auto") == compile_motion(self.PAN)
+        with pytest.raises(MotionError, match="output"):
+            compile_motion(self.PAN, oversample=2)
+
+    def test_a_static_window_is_never_scaled(self):
+        still = [Keyframe(0, Window(0.1, 0.1, 0.5, 0.5))]
+        assert compile_motion(still, oversample=3) == compile_motion(still)
+
+    @pytest.mark.parametrize("pix_fmt", ["yuv444p", "yuv420p"])
+    def test_the_rendered_slow_pan_moves_every_frame(self, pix_fmt):
+        _ffmpeg_or_skip()
+
+        def repeats(**kw):
+            frag = compile_motion(self.PAN, output=self.OUT, fps=24, **kw)
+            return _repeated_frames(frag, size="640x360", pix_fmt=pix_fmt)
+
+        assert repeats() > 0
+        assert repeats(oversample="auto") == 0
+
+    def test_a_small_source_delivered_large_does_not_repeat_a_frame(self):
+        _ffmpeg_or_skip()
+        push = [Keyframe(0, Window.full()), Keyframe(2, Window(0.1, 0.1, 0.8, 0.8))]
+        small = dict(size="160x90", pix_fmt="yuv444p")
+
+        def repeats(**kw):
+            frag = compile_motion(
+                push, output=self.OUT, fps=24, oversample="auto", **kw
+            )
+            return _repeated_frames(frag, **small)
+
+        assert repeats() > 0  # taken to be 640 wide, the move looks fast
+        assert repeats(source=Size(160, 90)) == 0
+
+    @pytest.mark.parametrize("source", [None, Size(642, 360)])
+    def test_the_scale_keeps_the_sample_aspect(self, source):
+        """Scaling a 642x360 frame to 1920x1080 marked the output 321:320, and
+        ``concat`` refuses clips whose sample aspects differ."""
+        _ffmpeg_or_skip()
+        frag = compile_motion(
+            self.SLOW, output=self.OUT, fps=24, oversample=3, source=source
+        )
+        log = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-f", "lavfi", "-i", "testsrc2=s=642x360:r=24:d=0.1",
+             "-vf", frag, "-frames:v", "1", "-f", "null", "-"],
+            capture_output=True, text=True, check=True,
+        ).stderr
+        written = log[log.index("Output #0"):]
+        assert "640x360 [SAR 1:1" in written
 
     def test_the_rendered_push_never_repeats_a_frame(self, tmp_path):
         _ffmpeg_or_skip()

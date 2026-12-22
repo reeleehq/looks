@@ -1175,13 +1175,20 @@ def _motion_compiler(params, *, clip=None, env=None, **_kw):
     path = [
         Keyframe(float(t), Window(*(float(v) for v in window))) for t, window in frames
     ]
-    output = None
+    source = _Size(clip.width, clip.height) if clip is not None else None
+    output = source
     if params.get("output") is not None:
         output = _target_size({"target": params["output"]})
-    elif clip is not None:
-        output = _Size(clip.width, clip.height)
     fps = params.get("fps", clip.fps if clip is not None else None)
-    payload = {"filter": compile_motion(path, output=output, fps=fps)}
+    payload = {
+        "filter": compile_motion(
+            path,
+            output=output,
+            fps=fps,
+            oversample=params.get("oversample", 1),
+            source=source,
+        )
+    }
     if output is not None:
         payload["out_size"] = [output.width, output.height]
     return payload

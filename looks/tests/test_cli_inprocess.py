@@ -1,5 +1,6 @@
 """``looks.cli`` command functions called in-process (the subprocess tests in test_cli.py are invisible to coverage)."""
 
+import functools
 import importlib.util
 
 import pytest
@@ -84,6 +85,25 @@ def test_motion_zoom_needs_output_and_fps_and_compiles_zoompan():
 def test_motion_unreadable_keyframe(bad):
     with pytest.raises(SystemExit, match="cannot read .* as a keyframe"):
         cli.motion([bad])
+
+
+def test_motion_oversamples_a_slow_push_when_asked():
+    push = ["0:0,0,1,1", "10:0.035,0.035,0.93,0.93"]
+    run = functools.partial(cli.motion, push, output="1920x1080", fps=24)
+    assert run().startswith("zoompan=")
+    enlarged = "scale=iw*3:ih*3:flags=bicubic,zoompan="
+    assert run(oversample="auto", source="1920x1080").startswith(enlarged)
+    assert run(oversample="3", source="1920x1080").startswith(enlarged)
+    assert run(oversample="auto", source="7680x4320").startswith("zoompan=")
+
+
+@pytest.mark.parametrize(
+    "bad", [{"oversample": "lots"}, {"oversample": "0"}, {"oversample": "2.5"},
+            {"source": "big"}, {"source": "0x9"}]
+)
+def test_motion_a_bad_oversample_or_source_is_a_clean_refusal(bad):
+    with pytest.raises(SystemExit):
+        cli.motion(["0:0,0,1,1", "2:0.1,0.1,0.8,0.8"], output="640x360", fps=24, **bad)
 
 
 def test_motion_unreadable_size():
