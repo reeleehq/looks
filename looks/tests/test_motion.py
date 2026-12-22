@@ -12,15 +12,19 @@ Offline and free: every clip is synthesised with `lavfi`, and every process ends
 in `-f null -`.
 """
 
+import math
 import re
 import shutil
 import subprocess
+from fractions import Fraction
+from functools import partial
 
 import pytest
 
 from looks.geometry import Size
 from looks.motion import (
     MAX_ZOOM,
+    TIMEBASE_RESET,
     reframe,
     MIN_WINDOW_FRACTION,
     Keyframe,
@@ -696,6 +700,29 @@ class TestTheAspectToleranceIsNotInert:
             )
 
 
+def _repeated_frames(fragment, *, size, pix_fmt, seconds=2, fps=24):
+    """How many frames of a still run through ``fragment`` equal the one before."""
+    out = subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=s={size}:r={fps}:d=0.04",
+         "-vf", f"format={pix_fmt},loop=-1:1:0,setpts=N/{fps}/TB,"
+         f"trim=end_frame={seconds * fps},{fragment}", "-f", "framemd5", "-"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    md5s = [ln.split(",")[-1].strip() for ln in out.splitlines() if not ln.startswith("#")]
+    assert len(md5s) == seconds * fps
+    return sum(a == b for a, b in zip(md5s, md5s[1:]))
+
+
+def _enlarged(fragment, source):
+    """The whole number ``fragment`` scales a ``source`` frame by (1: it does not)."""
+    if not fragment.startswith("scale="):
+        return 1
+    asked = re.match(r"scale=(?:w=')?iw\*(.+?)(?:':h='|:ih\*)", fragment)[1]
+    names = {"iw": source.width, "ih": source.height, "min": min, "max": max}
+    names.update(ceil=math.ceil, floor=math.floor, sqrt=math.sqrt)
+    return eval(asked, {"__builtins__": {}}, names)
+
+
 class TestSlowMovesAreOversampled:
     """looks#84: ``zoompan`` rounds its window to whole input pixels, so a slow push
     stalls and jumps. A slow move is scaled up first; a fast one is left alone."""
@@ -706,7 +733,15 @@ class TestSlowMovesAreOversampled:
 
     def test_a_slow_push_gets_a_scale_ahead_of_zoompan(self):
         frag = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample="auto")
-        assert frag.startswith("scale=1920:1080:flags=bicubic,zoompan=")
+        # with no source size, ffmpeg works the multiple out
+        need = 2 / 0.97  # half a pixel, at the narrowest window
+        m = f"ceil(max({640 * need:.6f}/iw,{360 * need:.6f}/ih)-0.02)"
+        m = f"max(1,min({m},floor(4*sqrt(230400/(iw*ih)))))"
+        assert frag.startswith(f"scale=w='iw*{m}':h='ih*{m}':flags=bicubic,zoompan=")
+        known = compile_motion(
+            self.SLOW, output=self.OUT, fps=24, oversample="auto", source=self.OUT
+        )
+        assert known.startswith("scale=iw*3:ih*3:flags=bicubic,zoompan=")
 
     def test_a_fast_move_and_an_explicit_one_are_left_as_asked(self):
         assert compile_motion(self.FAST, output=self.OUT, fps=24, oversample="auto").startswith("zoompan=")
@@ -715,10 +750,18 @@ class TestSlowMovesAreOversampled:
         assert compile_motion(
             self.SLOW, output=self.OUT, fps=24, oversample=1
         ).startswith("zoompan=")
-        forced = compile_motion(self.FAST, output=self.OUT, fps=24, oversample=2)
-        assert forced.startswith("scale=1280:720:flags=bicubic,zoompan=")
+        forced = compile_motion(
+            self.FAST, output=self.OUT, fps=24, oversample=2, source=self.OUT
+        )
+        assert forced.startswith("scale=iw*2:ih*2:flags=bicubic,zoompan=")
 
-    @pytest.mark.parametrize("bad", [0, -1, 2.5, True, "lots"])
+    def test_any_whole_number_is_a_factor(self):
+        want = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=2)
+        for two in (2.0, Fraction(2)):  # numpy's ints are not ``int`` either
+            got = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=two)
+            assert got == want
+
+    @pytest.mark.parametrize("bad", [0, -1, 2.5, True, "lots", "2", None, math.inf, math.nan])
     def test_a_bad_oversample_is_refused(self, bad):
         with pytest.raises(MotionError, match="oversample"):
             compile_motion(self.SLOW, output=self.OUT, fps=24, oversample=bad)
@@ -758,6 +801,155 @@ class TestSlowMovesAreOversampled:
             Keyframe(6, Window(0.3, 0.3, 0.4, 0.4)),
         ]
         assert oversample_factor(held, output=self.OUT, fps=24) == 1
+
+    def test_a_small_source_is_judged_by_its_own_pixels(self):
+        """1.3 delivery px per frame is fast on a 640-wide source and slow on a 160-wide one."""
+        push = [Keyframe(0, Window.full()), Keyframe(1, Window(0.05, 0.05, 0.9, 0.9))]
+        judge = partial(oversample_factor, push, output=self.OUT, fps=24)
+        assert judge() == judge(source=self.OUT) == 1
+        assert judge(source=Size(160, 90)) > 1
+
+    def test_a_source_that_has_the_pixels_is_never_scaled_down(self):
+        big = Size(5120, 2880)
+        assert oversample_factor(self.SLOW, output=self.OUT, fps=24, source=big) == 1
+        for asked in ("auto", 3):
+            assert compile_motion(
+                self.SLOW, output=self.OUT, fps=24, oversample=asked, source=big
+            ).startswith("zoompan=")
+
+    def test_the_factor_comes_from_the_slow_segments_alone(self):
+        # a slow push near the full frame, then a fast dive to a tenth of it
+        dive = [
+            Keyframe(0, Window.full()),
+            Keyframe(10, Window(0.01, 0.01, 0.98, 0.98)),
+            Keyframe(10.5, Window(0.45, 0.45, 0.1, 0.1)),
+        ]
+        assert oversample_factor(dive, output=self.OUT, fps=24, cap=50) == 3
+
+    def test_a_pan_is_judged_on_the_axis_it_moves_along(self):
+        down = [Keyframe(0, Window(0, 0, 1, 0.25)), Keyframe(10, Window(0, 0.02, 1, 0.25))]
+        assert oversample_factor(down, output=self.OUT, fps=24, cap=50) == 8
+
+    @pytest.mark.parametrize("source, times", [(Size(1920, 1080), 4), (Size(3840, 2160), 2)])
+    def test_a_pan_across_aspects_is_enlarged_for_the_axis_it_moves_along(self, source, times):
+        """The height a 9:16 crop keeps does not move, so it asks for no pixels; the
+        larger source has more of the ones that do."""
+        tall = Size(1080, 1920)
+        width = (9 / 16) ** 2
+        pan = [Keyframe(0, Window(0.3, 0, width, 1)), Keyframe(10, Window(0.35, 0, width, 1))]
+        for known in (source, None):
+            frag = compile_motion(pan, output=tall, fps=24, oversample="auto", source=known)
+            assert _enlarged(frag, source) == times
+
+    def test_an_axis_that_stands_still_asks_for_no_pixels(self):
+        """Each case is enlarged more when the still height counts: 3, and 6."""
+        hd, tall, w = Size(1920, 1080), Size(1080, 1920), (9 / 16) ** 2
+        cases = [
+            ([(0, 0, 0.75, 1), (0.05, 0, 0.75, 1)], Size(1440, 1080), "auto"),
+            ([(0.3, 0, w, 1), (0.35, 0, w, 1)], tall, 3),
+            # `.1 + .2` is not `.3`, and is not a move either
+            ([(0.3, 0.3, w / 2, 0.5), (0.35, 0.1 + 0.2, w / 2, 0.5)], tall, 3),
+        ]
+        for windows, output, asked in cases:
+            pan = [Keyframe(10 * i, Window(*win)) for i, win in enumerate(windows)]
+            for known in (hd, None):
+                frag = compile_motion(
+                    pan, output=output, fps=24, oversample=asked, source=known
+                )
+                assert _enlarged(frag, hd) == 2
+
+    @pytest.mark.parametrize("edge, size", [(0.2, 0.6), (0.1, 0.7), (0.3, 0.4), (0.07, 0.63)])
+    def test_a_hold_is_not_a_slow_move(self, edge, size):
+        """``x + w - x - w`` is 1e-17 for some windows, which is no move at all."""
+        held = Window(edge, edge, size, size)
+        path = [Keyframe(0, Window.full()), Keyframe(0.5, held), Keyframe(3, held)]
+        assert oversample_factor(path, output=self.OUT, fps=24) == 1
+        frag = compile_motion(path, output=self.OUT, fps=24, oversample="auto")
+        assert frag.startswith("zoompan=")
+
+    def test_auto_never_passes_its_cap_in_pixels(self):
+        deep = [Keyframe(0, Window(0.4, 0.4, 0.1, 0.1)), Keyframe(9, Window(0.401, 0.4, 0.1, 0.1))]
+        for source in (Size(160, 90), Size(640, 360), Size(1000, 200), Size(4000, 3000)):
+            frag = compile_motion(
+                deep, output=self.OUT, fps=24, oversample="auto", source=source
+            )
+            m = _enlarged(frag, source)
+            pixels = source.width * source.height
+            assert m == 1 or m * m * pixels <= 16 * 640 * 360
+        # and ffmpeg, left to work it out, lands on the same number
+        unknown = compile_motion(deep, output=self.OUT, fps=24, oversample="auto")
+        assert _enlarged(unknown, Size(640, 360)) == 4
+
+    def test_a_reframed_zoom_is_judged_on_what_the_crop_leaves(self):
+        """The crop runs first, so the scale answers for the cropped frame's pixels."""
+        path = [
+            Keyframe(0, Window(0.0, 0.0, 0.5, 0.25)),
+            Keyframe(10, Window(0.005, 0.0025, 0.49, 0.245)),
+        ]
+        frag = compile_motion(
+            path, output=self.OUT, fps=24, oversample=2, source=Size(1280, 1440)
+        )
+        assert re.match(r"crop=.*,scale=iw\*2:ih\*2:flags=bicubic,zoompan=", frag)
+
+    PAN = [Keyframe(0, Window(0, 0, 0.5, 0.5)), Keyframe(2, Window(0.03, 0, 0.5, 0.5))]
+
+    def test_a_slow_pan_is_oversampled_and_comes_back_to_the_delivery_size(self):
+        plain = compile_motion(self.PAN, output=self.OUT)
+        assert compile_motion(self.PAN, output=self.OUT, oversample="auto") == plain
+        auto = compile_motion(
+            self.PAN, output=self.OUT, fps=24, oversample="auto", source=self.OUT
+        )
+        assert auto.startswith(f"scale=iw*4:ih*4:flags=bicubic,{TIMEBASE_RESET},crop=")
+        assert auto.endswith(":exact=1,scale=640:360")
+        # with no delivery size there is nothing to come back down to
+        assert compile_motion(self.PAN, oversample="auto") == compile_motion(self.PAN)
+        with pytest.raises(MotionError, match="output"):
+            compile_motion(self.PAN, oversample=2)
+
+    def test_a_static_window_is_never_scaled(self):
+        still = [Keyframe(0, Window(0.1, 0.1, 0.5, 0.5))]
+        assert compile_motion(still, oversample=3) == compile_motion(still)
+
+    @pytest.mark.parametrize("pix_fmt", ["yuv444p", "yuv420p"])
+    def test_the_rendered_slow_pan_moves_every_frame(self, pix_fmt):
+        _ffmpeg_or_skip()
+
+        def repeats(**kw):
+            frag = compile_motion(self.PAN, output=self.OUT, fps=24, **kw)
+            return _repeated_frames(frag, size="640x360", pix_fmt=pix_fmt)
+
+        assert repeats() > 0
+        assert repeats(oversample="auto") == 0
+
+    def test_a_small_source_delivered_large_does_not_repeat_a_frame(self):
+        _ffmpeg_or_skip()
+        push = [Keyframe(0, Window.full()), Keyframe(2, Window(0.1, 0.1, 0.8, 0.8))]
+        small = dict(size="160x90", pix_fmt="yuv444p")
+
+        def repeats(**kw):
+            frag = compile_motion(
+                push, output=self.OUT, fps=24, oversample="auto", **kw
+            )
+            return _repeated_frames(frag, **small)
+
+        assert repeats() > 0  # taken to be 640 wide, the move looks fast
+        assert repeats(source=Size(160, 90)) == 0
+
+    @pytest.mark.parametrize("source", [None, Size(642, 360)])
+    def test_the_scale_keeps_the_sample_aspect(self, source):
+        """Scaling a 642x360 frame to 1920x1080 marked the output 321:320, and
+        ``concat`` refuses clips whose sample aspects differ."""
+        _ffmpeg_or_skip()
+        frag = compile_motion(
+            self.SLOW, output=self.OUT, fps=24, oversample=3, source=source
+        )
+        log = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-f", "lavfi", "-i", "testsrc2=s=642x360:r=24:d=0.1",
+             "-vf", frag, "-frames:v", "1", "-f", "null", "-"],
+            capture_output=True, text=True, check=True,
+        ).stderr
+        written = log[log.index("Output #0"):]
+        assert "640x360 [SAR 1:1" in written
 
     def test_the_rendered_push_never_repeats_a_frame(self, tmp_path):
         _ffmpeg_or_skip()

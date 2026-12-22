@@ -149,6 +149,61 @@ def test_the_plan_records_the_params_as_asked_not_with_defaults_filled_in():
     assert "alls=8" in plan.steps[0].payload["filter"]
 
 
+def test_the_motion_effect_oversamples_and_judges_by_its_clip():
+    """The clip is the source: the same push is enlarged on a small one only."""
+    from looks.spec import ClipSpec
+
+    params = {
+        "keyframes": [(0, (0, 0, 1, 1)), (10, (0.035, 0.035, 0.93, 0.93))],
+        "output": "640x360",
+        "oversample": "auto",
+    }
+
+    def fragment(width, height):
+        clip = ClipSpec(width=width, height=height, fps=24)
+        return REGISTRY.compiler("motion.ffmpeg.crop")(params, clip=clip)["filter"]
+
+    assert fragment(640, 360).startswith("scale=iw*3:ih*3:flags=bicubic,zoompan=")
+    assert fragment(2560, 1440).startswith("zoompan=")
+
+
+@pytest.mark.parametrize(
+    "clip, filled, output, times",
+    [
+        ((1920, 1080), "320x180", "320x180", 3),  # shrunk first: its pixels are gone
+        ((160, 90), "1920x1080", "1920x1080", 3),  # enlarged first: not 36
+        ((160, 90), None, "640x360", 12),
+    ],
+)
+def test_a_motion_step_is_judged_by_the_frame_that_reaches_it(clip, filled, output, times):
+    from looks.compile import compile_look
+    from looks.environment import probe
+    from looks.spec import ClipSpec, Look
+
+    env = probe()
+    if not env.available:
+        pytest.skip("ffmpeg not usable")
+    push = {
+        "keyframes": [(0, (0, 0, 1, 1)), (2, (0.02, 0.02, 0.96, 0.96))],
+        "output": output,
+        "oversample": 3,
+    }
+    before = (Effect(name="fill", params={"target": filled}),) if filled else ()
+    plan = compile_look(
+        Look(steps=(*before, Effect(name="motion", params=push))),
+        clip=ClipSpec(width=clip[0], height=clip[1], fps=24),
+        env=env,
+    )
+    assert plan.steps[-1].payload["filter"].startswith(f"scale=iw*{times}:ih*{times}:")
+
+
+@pytest.mark.parametrize("bad", [0, 2.5, True, "lots", None])
+def test_the_motion_effect_refuses_a_bad_oversample(bad):
+    params = {"keyframes": [(0, (0, 0, 1, 1))], "oversample": bad}
+    with pytest.raises(ParamError, match="oversample"):
+        REGISTRY.check_params("motion", params)
+
+
 def test_a_stored_plans_params_are_enough_to_run_its_compiler():
     """`get_compiler(key)(step.params)` is how a plan becomes work again; the
     plan stores params as asked, defaults absent."""

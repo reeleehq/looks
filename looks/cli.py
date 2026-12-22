@@ -115,11 +115,43 @@ def check(
     )
 
 
+def _keyframe(text: str):
+    """``T:X,Y,W,H`` as a :class:`looks.motion.Keyframe`, or a clean refusal."""
+    from looks.motion import Keyframe, Window
+
+    try:
+        when, window = text.split(":", 1)
+        t = float(when)
+        x, y, w, h = (float(v) for v in window.split(","))
+    except ValueError:
+        raise SystemExit(
+            f"cannot read {text!r} as a keyframe. The form is T:X,Y,W,H — "
+            "a time in seconds, then a normalised top-left window, e.g. "
+            "0:0,0,1,1"
+        ) from None
+    return Keyframe(t, Window(x, y, w, h))
+
+
+def _size(text: Optional[str]):
+    """``WxH`` as a :class:`looks.geometry.Size` (``None`` stays ``None``)."""
+    from looks.geometry import Size
+
+    if text is None:
+        return None
+    try:
+        width, height = (int(v) for v in text.lower().split("x", 1))
+    except ValueError:
+        raise SystemExit(f"cannot read {text!r} as a size, e.g. 1920x1080") from None
+    return Size(width, height)
+
+
 def motion(
     keyframes: Sequence[str],
     *,
     output: Optional[str] = None,
     fps: Optional[float] = None,
+    oversample: str = "1",
+    source: Optional[str] = None,
 ) -> str:
     """Compile a camera path into an ffmpeg fragment. RULE G's compile half.
 
@@ -131,36 +163,31 @@ def motion(
 
     ``--output`` and ``--fps`` are needed only for a zoom, and ``--fps`` must be
     the SOURCE's rate: zoompan's own default silently restamps the clip.
+
+    ``--oversample auto`` enlarges the input of a slow move so it glides instead of
+    juddering; a whole number asks for an input about that many times the output size, and
+    adds nothing when the source already has it. ``--source``, the incoming frame's size,
+    makes both exact.
     """
-    from looks.geometry import Size
-    from looks.motion import Keyframe, MotionError, Window, compile_motion
+    from looks.geometry import GeometryError
+    from looks.motion import compile_motion
 
-    def parse(text: str) -> Keyframe:
-        try:
-            when, window = text.split(":", 1)
-            t = float(when)
-            x, y, w, h = (float(v) for v in window.split(","))
-        except ValueError:
-            raise SystemExit(
-                f"cannot read {text!r} as a keyframe. The form is T:X,Y,W,H — "
-                "a time in seconds, then a normalised top-left window, e.g. "
-                "0:0,0,1,1"
-            ) from None
-        return Keyframe(t, Window(x, y, w, h))
-
-    size = None
-    if output is not None:
-        try:
-            width, height = (int(v) for v in output.lower().split("x", 1))
-        except ValueError:
-            raise SystemExit(
-                f"cannot read {output!r} as a size, e.g. 1920x1080"
-            ) from None
-        size = Size(width, height)
     try:
-        return compile_motion([parse(k) for k in keyframes], output=size, fps=fps)
-    except MotionError as e:
-        # A path that cannot be compiled is a user error, not a bug. Non-zero,
+        factor = oversample if oversample == "auto" else float(oversample)
+    except ValueError:
+        raise SystemExit(
+            f"cannot read {oversample!r} as an oversample factor: 'auto' or a whole number"
+        ) from None
+    try:
+        return compile_motion(
+            [_keyframe(k) for k in keyframes],
+            output=_size(output),
+            fps=fps,
+            oversample=factor,
+            source=_size(source),
+        )
+    except GeometryError as e:
+        # A path (or a size) that cannot be compiled is a user error, not a bug. Non-zero,
         # with the reason, and no traceback.
         raise SystemExit(str(e)) from None
 

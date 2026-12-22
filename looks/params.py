@@ -99,7 +99,7 @@ def _is_real(value) -> bool:
     )
 
 
-def _is_whole(value) -> bool:
+def is_whole(value) -> bool:
     """A number ffmpeg can take as an integer option without it being changed.
 
     ``8.0`` is accepted, deliberately: it is emitted as ``8``, the picture asked
@@ -164,11 +164,11 @@ def whole(name, default=NO_DEFAULT, *, low=None, high=None):
     within = _bounds(low, high)
     return Param(
         name,
-        lambda v: _is_whole(v) and within(v),
+        lambda v: is_whole(v) and within(v),
         "must be a whole number " + _describe(low, high),
         default,
         kind="whole",
-        is_type=_is_whole,
+        is_type=is_whole,
         type_expects="a whole number",
     )
 
@@ -437,6 +437,12 @@ EFFECT_PARAMS: Mapping[str, Mapping[str, Param]] = {
         anything("keyframes"),
         anything("output"),
         real("fps", low=0, low_open=True),
+        Param(
+            "oversample",
+            lambda v: v == "auto" if isinstance(v, str) else is_whole(v) and v >= 1,
+            "must be 'auto' or a whole number in [1, inf]",
+            kind="oversample",
+        ),
     ),
     "levels": _params(
         real("black", 0, low=-1, high=1), real("white", 1, low=-1, high=1)

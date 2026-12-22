@@ -163,6 +163,9 @@ def compile_look(
     # chain (eq and vignette drop a 10-bit clip to 8, noise and halation raise
     # it to 16), and a guess would refuse what ffmpeg accepts.
     arriving = None if clip is None else clip.pix_fmt
+    # The size of the frame a step receives. A step that changes it says so in its
+    # payload's `out_size`, the contract `looks.pipe.piped_size` reads too.
+    frame = None if clip is None else (clip.width, clip.height)
     for effect in concrete.steps:
         impl = _select(
             effect,
@@ -174,7 +177,8 @@ def compile_look(
         )
         if not (reg.keeps_depth(impl.impl) and arriving in DEPTH_CARRIED_FORMATS):
             arriving = None
-        payload = _payload(reg, impl, effect, clip=clip, env=env)
+        payload = _payload(reg, impl, effect, clip=clip, env=env, frame=frame)
+        frame = payload.get("out_size") or frame
         steps.append(
             Step(
                 effect=effect.name,
@@ -319,9 +323,10 @@ def _tier(impl) -> Any:
 
 
 def _payload(
-    registry: EffectRegistry, impl, effect: Effect, *, clip, env
+    registry: EffectRegistry, impl, effect: Effect, *, clip, env, frame
 ) -> Mapping[str, Any]:
-    payload = registry.compiler(impl.impl)(effect.params, clip=clip, env=env)
+    extra = {"frame": frame} if registry.takes_frame(impl.impl) else {}
+    payload = registry.compiler(impl.impl)(effect.params, clip=clip, env=env, **extra)
     if not isinstance(payload, Mapping):
         raise CompileError(
             f"{impl.impl!r} returned {type(payload).__name__}, not a mapping. "

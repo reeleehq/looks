@@ -778,6 +778,7 @@ def register_defaults(registry: Optional[EffectRegistry] = None) -> EffectRegist
         timeline=True,
         tags=(),
         keeps_depth=False,
+        takes_frame=False,
         revision=None,
     ):
         # `time_varying` has no default, deliberately: `ImplRef.time_varying`
@@ -813,6 +814,7 @@ def register_defaults(registry: Optional[EffectRegistry] = None) -> EffectRegist
             compiler,
             tags=tags,
             keeps_depth=keeps_depth,
+            takes_frame=takes_frame,
         )
 
     # --- colour, LGPL first -------------------------------------------------
@@ -976,6 +978,7 @@ def register_defaults(registry: Optional[EffectRegistry] = None) -> EffectRegist
         # (above) answers "can it be gated to a span", which is a different
         # and close-to-inverse question.
         time_varying=True,
+        takes_frame=True,
     )
 
     # --- film: grade, optical, grain (issue #25) ----------------------------
@@ -1156,12 +1159,15 @@ def _contrast_luma(params) -> Mapping[str, Any]:
     return {"y": f"{pivot}+{amount:g}*(val-{pivot})", **LUTYUV_CHROMA_UNTOUCHED}
 
 
-def _motion_compiler(params, *, clip=None, env=None, **_kw):
+def _motion_compiler(params, *, clip=None, env=None, frame=None, **_kw):
     """A camera path, via :mod:`looks.motion`.
 
     The registry entry that makes RULE G's compile half reachable from a
     ``Look``, so a camera move is a step in a plan like any other rather than a
     separate call a caller has to remember to make.
+
+    ``frame`` is the size of what reaches this step, which an earlier ``fit`` or ``fill``
+    makes different from the clip's; the windows are fractions of it.
     """
     from looks.geometry import Size as _Size
     from looks.motion import Keyframe, Window, compile_motion
@@ -1175,13 +1181,20 @@ def _motion_compiler(params, *, clip=None, env=None, **_kw):
     path = [
         Keyframe(float(t), Window(*(float(v) for v in window))) for t, window in frames
     ]
-    output = None
+    output = _Size(clip.width, clip.height) if clip is not None else None
+    source = _Size(*frame) if frame is not None else output
     if params.get("output") is not None:
         output = _target_size({"target": params["output"]})
-    elif clip is not None:
-        output = _Size(clip.width, clip.height)
     fps = params.get("fps", clip.fps if clip is not None else None)
-    payload = {"filter": compile_motion(path, output=output, fps=fps)}
+    payload = {
+        "filter": compile_motion(
+            path,
+            output=output,
+            fps=fps,
+            oversample=params.get("oversample", 1),
+            source=source,
+        )
+    }
     if output is not None:
         payload["out_size"] = [output.width, output.height]
     return payload
