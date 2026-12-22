@@ -1,19 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-20 16:41 UTC** from commit 96a521b on branch main, for **looks 0.0.49** (from pyproject.toml).
+This documentation was built on **2026-12-22 03:38 UTC** from commit 6911e8b on branch main, for **looks 0.0.50** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.49) is ahead of the latest release on PyPI (0.0.48): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 96a521b30fa30981a3b6a2e17df52f6aeadee9b1 |
+| Commit              | 6911e8b9dfb20a9d94fbfb79ddf3a820cf6cda1d |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.49                                   |
+| Tags at this commit | 0.0.50                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/looks        |
 
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/looks                                                                |
-| Run          | 50651355181                                                                   |
+| Run          | 50964210729                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | af21579e21657e0e2282ad0c2b9d4e34108de187 (in the history of the built commit) |
+| Event commit | 0e4bf629ae3a990057844fe57294f31e311816fe (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.48, older than the documented version (0.0.49).
+Latest release: 0.0.50, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/looks && cd looks
-git checkout 96a521b30fa30981a3b6a2e17df52f6aeadee9b1
+git checkout 6911e8b9dfb20a9d94fbfb79ddf3a820cf6cda1d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

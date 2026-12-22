@@ -388,7 +388,7 @@ with no declaration is not checked.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="looks.registry.EffectRegistry.register">
-<span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">impl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compiler</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">known_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keeps_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/registry.html#EffectRegistry.register"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.registry.EffectRegistry.register" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.registry.EffectRegistry.register'">¶</a></dt>
+<span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">impl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compiler</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">known_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keeps_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">takes_frame</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/registry.html#EffectRegistry.register"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.registry.EffectRegistry.register" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.registry.EffectRegistry.register'">¶</a></dt>
 <dd><p>Record an implementation. Returns it, so this reads well inline.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -415,6 +415,11 @@ format past a step only when this is true, for the checks that
 depend on it (issue #52). False, the default, means “not known
 to”, and costs only a check skipped. Only an ffmpeg step can
 claim it: a frame step hands on whatever the pipe carries.</p></li>
+<li><p><strong>takes_frame</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span>) – Call the compiler with <code class="docutils literal notranslate"><span class="pre">frame=(width,</span> <span class="pre">height)</span></code> too, the
+size of the frame that reaches the step (<code class="docutils literal notranslate"><span class="pre">None</span></code> when no clip
+was given)? It differs from the clip’s once an earlier step
+declared an <code class="docutils literal notranslate"><span class="pre">out_size</span></code>. Asked for, not passed to all, so a
+compiler written to the signature above keeps working.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -442,6 +447,16 @@ declared <code class="docutils literal notranslate"><span class="pre">rgb_only</
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="looks.registry.EffectRegistry.takes_frame">
+<span class="sig-name descname"><span class="pre">takes_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/registry.html#EffectRegistry.takes_frame"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.registry.EffectRegistry.takes_frame" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.registry.EffectRegistry.takes_frame'">¶</a></dt>
+<dd><p>Was this implementation registered as wanting the arriving frame’s size?</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -552,6 +567,7 @@ declared <code class="docutils literal notranslate"><span class="pre">rgb_only</
 <li><a :data-current="activeSection === '#looks.registry.EffectRegistry.keeps_depth'" class="reference internal" href="#looks.registry.EffectRegistry.keeps_depth"><code class="docutils literal notranslate"><span class="pre">EffectRegistry.keeps_depth()</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.registry.EffectRegistry.register'" class="reference internal" href="#looks.registry.EffectRegistry.register"><code class="docutils literal notranslate"><span class="pre">EffectRegistry.register()</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.registry.EffectRegistry.tags'" class="reference internal" href="#looks.registry.EffectRegistry.tags"><code class="docutils literal notranslate"><span class="pre">EffectRegistry.tags()</span></code></a></li>
+<li><a :data-current="activeSection === '#looks.registry.EffectRegistry.takes_frame'" class="reference internal" href="#looks.registry.EffectRegistry.takes_frame"><code class="docutils literal notranslate"><span class="pre">EffectRegistry.takes_frame()</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.registry.EffectRegistry.with_defaults'" class="reference internal" href="#looks.registry.EffectRegistry.with_defaults"><code class="docutils literal notranslate"><span class="pre">EffectRegistry.with_defaults()</span></code></a></li>
 </ul>
 </li>
@@ -578,7 +594,7 @@ declared <code class="docutils literal notranslate"><span class="pre">rgb_only</
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=0356c229"></script>
+<script src="../_static/documentation_options.js?v=e072a57b"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -209,7 +209,7 @@ Was this implementation registered as keeping the arriving bit depth?
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### register(impl, compiler, `*`, cost=None, tags=(), known_filters=None, keeps_depth=False)
+#### register(impl, compiler, `*`, cost=None, tags=(), known_filters=None, keeps_depth=False, takes_frame=False)
 
 Record an implementation. Returns it, so this reads well inline.
 
@@ -236,6 +236,11 @@ Record an implementation. Returns it, so this reads well inline.
     depend on it (issue #52). False, the default, means “not known
     to”, and costs only a check skipped. Only an ffmpeg step can
     claim it: a frame step hands on whatever the pipe carries.
+  * **takes_frame** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Call the compiler with `frame=(width, height)` too, the
+    size of the frame that reaches the step (`None` when no clip
+    was given)? It differs from the clip’s once an earlier step
+    declared an `out_size`. Asked for, not passed to all, so a
+    compiler written to the signature above keeps working.
 * **Raises:**
   * [**ImplConflict**](#looks.registry.ImplConflict) – If the key is taken.
   * [**RegistryError**](#looks.registry.RegistryError) – If the key is not `<effect>.<backend>.<variant>`,
@@ -256,6 +261,13 @@ The tags of the entry registered under `key`.
 
 * **Return type:**
   [`frozenset`](https://docs.python.org/3/builtins/stdtypes.html#frozenset)
+
+#### takes_frame(key)
+
+Was this implementation registered as wanting the arriving frame’s size?
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 #### with_defaults(effect, params)
 

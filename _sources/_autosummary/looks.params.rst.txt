@@ -42,6 +42,7 @@ looks.params
       choice
       curve
       flag
+      is_whole
       real
       text
       vector

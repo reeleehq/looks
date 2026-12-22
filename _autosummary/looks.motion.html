@@ -169,8 +169,8 @@ conclusion is wrong: <code class="docutils literal notranslate"><span class="pre
 duplication is the default <code class="docutils literal notranslate"><span class="pre">d</span></code> rather than a property of the filter (<code class="docutils literal notranslate"><span class="pre">d=1</span></code>
 gives exactly 1:1, measured 20 frames from 20). <code class="docutils literal notranslate"><span class="pre">muvid</span></code>’s own code is correct
 — it compiles a <em>pan</em>, which is the case where <code class="docutils literal notranslate"><span class="pre">crop</span></code> is right and simpler.</p>
-<p>Three <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> traps are compiled away here so that no caller has to
-remember them:</p>
+<p>Four <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> traps are compiled away here so that no caller has to
+remember them, the last one only when asked:</p>
 <ul class="simple">
 <li><p>its <code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code> are in <strong>original input pixels</strong>, not zoomed ones (60.5 dB
 against the reference versus 6.3 dB for the other reading);</p></li>
@@ -179,7 +179,10 @@ count is unchanged and the clip is 60% shorter, so it is required here, never
 defaulted;</p></li>
 <li><p>its <code class="docutils literal notranslate"><span class="pre">zoom</span></code> is one scalar, so the visible window is always geometrically
 similar to the source frame, and a window that is not is refused rather than
-distorted on one axis.</p></li>
+distorted on one axis;</p></li>
+<li><p>it <strong>rounds the window to whole input pixels</strong> (even ones on 4:2:0), so a slow push
+stalls and jumps, and a pan through <code class="docutils literal notranslate"><span class="pre">crop</span></code> does too. <code class="docutils literal notranslate"><span class="pre">compile_motion(oversample=)</span></code>
+enlarges the input until a step is too small to see.</p></li>
 </ul>
 <p class="rubric">Module Attributes</p>
 <table class="autosummary longtable docutils align-default">
@@ -203,13 +206,16 @@ distorted on one axis.</p></li>
 <td><p>Prepended to a moving <code class="docutils literal notranslate"><span class="pre">crop</span></code> and never to a static one.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#looks.motion.SLOW_MOVE_PX_PER_FRAME" title="looks.motion.SLOW_MOVE_PX_PER_FRAME"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SLOW_MOVE_PX_PER_FRAME</span></code></a></p></td>
-<td><p>A move whose fastest window edge travels less than this many SOURCE pixels per frame is "slow" (the source taken to be about the delivery size): <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> rounds the window's <code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code> to whole pixels of its INPUT, so frames repeat and the window then jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84).</p></td>
+<td><p>A move whose fastest window edge travels less than this many INPUT pixels per frame is "slow": <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> and <code class="docutils literal notranslate"><span class="pre">crop</span></code> round the window's corner to whole input pixels, so frames repeat and the window then jumps (a judder, not a glide; looks#84).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#looks.motion.MAX_AUTO_OVERSAMPLE" title="looks.motion.MAX_AUTO_OVERSAMPLE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_AUTO_OVERSAMPLE</span></code></a></p></td>
-<td><p>The largest input scale <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> picks.</p></td>
+<td><p>How large <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> lets the moving filter's input get, in delivery sizes (each way, so 4 is at most 16 times the delivery's pixels).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#looks.motion.STEP_TARGET_PX" title="looks.motion.STEP_TARGET_PX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEP_TARGET_PX</span></code></a></p></td>
 <td><p>One input pixel, as a fraction of an output pixel, that a step may not exceed.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#looks.motion.OVERSAMPLE_SLACK" title="looks.motion.OVERSAMPLE_SLACK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OVERSAMPLE_SLACK</span></code></a></p></td>
+<td><p>an input one pixel short of enough would otherwise be doubled.</p></td>
 </tr>
 </tbody>
 </table>
@@ -229,7 +235,7 @@ distorted on one axis.</p></li>
 <td><p>Does the window never move? Then no clock is needed at all.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#looks.motion.oversample_factor" title="looks.motion.oversample_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">oversample_factor</span></code></a>(keyframes, *, output, fps)</p></td>
-<td><p>The integer scale to give <code class="docutils literal notranslate"><span class="pre">zoompan</span></code>'s input so a slow move glides (looks#84), or 1.</p></td>
+<td><p>How many times the delivery size the moving filter's input should be, so a slow move glides (looks#84); 1 when nothing needs doing.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#looks.motion.ramp" title="looks.motion.ramp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ramp</span></code></a>(points, clock)</p></td>
 <td><p>Piecewise-linear interpolation of <code class="docutils literal notranslate"><span class="pre">points</span></code> as one ffmpeg expression.</p></td>
@@ -299,10 +305,10 @@ arithmetic, which is where these numbers come from.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="looks.motion.MAX_AUTO_OVERSAMPLE">
 <span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">MAX_AUTO_OVERSAMPLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.MAX_AUTO_OVERSAMPLE" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.MAX_AUTO_OVERSAMPLE'">¶</a></dt>
-<dd><p>The largest input scale <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> picks. Each step of the move should fall
-below half an output pixel, which a deep zoom would ask 20x for; the cost is the pixels
-through <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> (k squared), so the automatic choice is capped and <code class="docutils literal notranslate"><span class="pre">oversample=</span></code>
-is the way past it.</p>
+<dd><p>How large <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> lets the moving filter’s input get, in delivery sizes
+(each way, so 4 is at most 16 times the delivery’s pixels). Each step of the move should
+fall below half an output pixel, which a deep zoom would ask 20x for; those pixels are
+the cost, so the automatic choice is capped and <code class="docutils literal notranslate"><span class="pre">oversample=</span></code> is the way past it.</p>
 </dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="looks.motion.MAX_ZOOM">
@@ -331,6 +337,17 @@ than honoured as something else.</p>
 <p>A path that cannot be compiled, or that would compile to a lie.</p>
 </dd></dl>
 <dl class="py data">
+<dt class="sig sig-object py" id="looks.motion.OVERSAMPLE_SLACK">
+<span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">OVERSAMPLE_SLACK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.02</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.OVERSAMPLE_SLACK" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.OVERSAMPLE_SLACK'">¶</a></dt>
+<dd><p>an
+input one pixel short of enough would otherwise be doubled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>How much of one more whole multiple an input may lack and still be left as it is</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py data">
 <dt class="sig sig-object py" id="looks.motion.PRECISION">
 <span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">PRECISION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.PRECISION" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.PRECISION'">¶</a></dt>
 <dd><p>How many decimals of a normalised fraction reach the filter string. At 1e-6
@@ -340,10 +357,9 @@ filters do anyway, and it keeps the emitted string readable.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="looks.motion.SLOW_MOVE_PX_PER_FRAME">
 <span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">SLOW_MOVE_PX_PER_FRAME</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.SLOW_MOVE_PX_PER_FRAME" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.SLOW_MOVE_PX_PER_FRAME'">¶</a></dt>
-<dd><p>A move whose fastest window edge travels less than this many SOURCE pixels per frame
-is “slow” (the source taken to be about the delivery size): <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> rounds the
-window’s <code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code> to whole pixels of its INPUT, so frames repeat and the window then
-jumps, and the closer the zoom the bigger the jump (a judder, not a glide; looks#84).</p>
+<dd><p>A move whose fastest window edge travels less than this many INPUT pixels per frame is
+“slow”: <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> and <code class="docutils literal notranslate"><span class="pre">crop</span></code> round the window’s corner to whole input pixels, so
+frames repeat and the window then jumps (a judder, not a glide; looks#84).</p>
 </dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="looks.motion.STEP_TARGET_PX">
@@ -395,7 +411,7 @@ importing <code class="docutils literal notranslate"><span class="pre">burns</sp
 </dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="looks.motion.compile_motion">
-<span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">compile_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyframes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aspect_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oversample</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/motion.html#compile_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.compile_motion" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.compile_motion'">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">compile_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyframes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aspect_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oversample</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/motion.html#compile_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.compile_motion" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.compile_motion'">¶</a></dt>
 <dd><p>A camera path to an ffmpeg fragment, filter chosen by what the path does.</p>
 <p>The one entry point. Which filter is not a caller’s decision, because it is
 not a matter of taste — it follows from whether the window’s size varies,
@@ -445,29 +461,38 @@ inside it. See <a class="reference internal" href="#looks.motion.reframe" title=
 </span><span id="line-6"><span class="go">True</span>
 </span></code></pre></div>
 </div>
-<p>A slow zoom can be <strong>oversampled</strong> (looks#84): <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> rounds its window to whole
-input pixels, so a push that moves under a pixel per frame judders. A <code class="docutils literal notranslate"><span class="pre">scale</span></code> to
-<code class="docutils literal notranslate"><span class="pre">k</span></code> times the delivery size is put ahead of it so each step falls under half an
-output pixel. <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> does so when some moving segment is slow, with
-<code class="docutils literal notranslate"><span class="pre">k</span></code> from <a class="reference internal" href="#looks.motion.oversample_factor" title="looks.motion.oversample_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">oversample_factor()</span></code></a> (at most <a class="reference internal" href="#looks.motion.MAX_AUTO_OVERSAMPLE" title="looks.motion.MAX_AUTO_OVERSAMPLE"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_AUTO_OVERSAMPLE</span></code></a>); an
-integer forces that factor (a pan, which compiles to <code class="docutils literal notranslate"><span class="pre">crop</span></code>, ignores it). The default is <code class="docutils literal notranslate"><span class="pre">1</span></code> (off) for now, because the scale
-makes even an unmoved frame differ slightly from the source and consumers assert on
-the fragment’s shape; it becomes <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> once they allow for it. Costs <code class="docutils literal notranslate"><span class="pre">k</span></code> squared
-pixels through <code class="docutils literal notranslate"><span class="pre">zoompan</span></code>.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span> <span class="o">=</span> <span class="n">compile_motion</span><span class="p">(</span>
-</span><span id="line-2"><span class="gp">... </span>    <span class="p">[</span><span class="n">Keyframe</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">full</span><span class="p">()),</span> <span class="n">Keyframe</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">Window</span><span class="p">(</span><span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">))],</span>
-</span><span id="line-3"><span class="gp">... </span>    <span class="n">output</span><span class="o">=</span><span class="n">Size</span><span class="p">(</span><span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">),</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">oversample</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+<p>A slow move can be <strong>oversampled</strong> (looks#84): both filters round their window to whole
+input pixels, so a move under a pixel per frame judders. <code class="docutils literal notranslate"><span class="pre">oversample="auto"</span></code> puts a
+<code class="docutils literal notranslate"><span class="pre">scale</span></code> ahead of the filter when some moving segment is slow, by the smallest whole
+number that brings each step under half an output pixel, or as near as an input
+<a class="reference internal" href="#looks.motion.MAX_AUTO_OVERSAMPLE" title="looks.motion.MAX_AUTO_OVERSAMPLE"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_AUTO_OVERSAMPLE</span></code></a> times the delivery size gets. A whole number asks for an
+input of about that many times the delivery size, slow or not, and nothing is added
+when the source already has it. The enlarged input is what it costs.</p>
+<p>Give <code class="docutils literal notranslate"><span class="pre">source</span></code>, the size of the incoming frame, when it is known: “slow” is then
+judged in its own pixels rather than taking it to be about the delivery size.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">1</span></code> (off) for now: the scale makes even an unmoved frame differ
+slightly from the source, and consumers assert on the fragment’s shape.</p>
+<p>On 4:2:0 input both filters round to EVEN pixels (measured on 9.0.1: 24 px over 48
+frames is 23 steps on <code class="docutils literal notranslate"><span class="pre">yuv444p</span></code> and 11 on <code class="docutils literal notranslate"><span class="pre">yuv420p</span></code>). An oversampled pan asks
+<code class="docutils literal notranslate"><span class="pre">crop</span></code> for <code class="docutils literal notranslate"><span class="pre">exact</span></code>; <code class="docutils literal notranslate"><span class="pre">zoompan</span></code> has no such option, so a zoom’s steps are twice
+what <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> counts on, and a larger number helps.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">push</span> <span class="o">=</span> <span class="p">[</span><span class="n">Keyframe</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">full</span><span class="p">()),</span> <span class="n">Keyframe</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">Window</span><span class="p">(</span><span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">))]</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span> <span class="o">=</span> <span class="n">compile_motion</span><span class="p">(</span>
+</span><span id="line-3"><span class="gp">... </span>    <span class="n">push</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">Size</span><span class="p">(</span><span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">),</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">oversample</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">Size</span><span class="p">(</span><span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">)</span>
 </span><span id="line-4"><span class="gp">... </span><span class="p">)</span>
-</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"scale=5760:3240:flags=bicubic,zoompan="</span><span class="p">)</span>
+</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"scale=iw*3:ih*3:flags=bicubic,zoompan="</span><span class="p">)</span>
 </span><span id="line-6"><span class="go">True</span>
 </span></code></pre></div>
 </div>
+<p>A pan is oversampled only when it has an <code class="docutils literal notranslate"><span class="pre">output</span></code> to come back down to; <code class="docutils literal notranslate"><span class="pre">"auto"</span></code>
+also needs <code class="docutils literal notranslate"><span class="pre">fps</span></code> to tell how slow it is, and leaves the pan alone without them.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#looks.motion.MotionError" title="looks.motion.MotionError"><strong>MotionError</strong></a> – If a zoom is asked for without <code class="docutils literal notranslate"><span class="pre">output</span></code> and <code class="docutils literal notranslate"><span class="pre">fps</span></code>.
     They are not defaultable: <code class="docutils literal notranslate"><span class="pre">zoompan</span></code>’s own <code class="docutils literal notranslate"><span class="pre">fps</span></code> default retimes
     the clip, and there is no honest guess for a delivery size. Also if
-    <code class="docutils literal notranslate"><span class="pre">oversample</span></code> is neither <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> nor a positive integer.</p>
+    <code class="docutils literal notranslate"><span class="pre">oversample</span></code> is neither <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> nor a positive whole number, or
+    forces a factor on a pan that has no <code class="docutils literal notranslate"><span class="pre">output</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
@@ -545,21 +570,29 @@ why this reads as a suspiciously simple comparison.</p>
 </dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="looks.motion.oversample_factor">
-<span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">oversample_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyframes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/motion.html#oversample_factor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.oversample_factor" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.oversample_factor'">¶</a></dt>
-<dd><p>The integer scale to give <code class="docutils literal notranslate"><span class="pre">zoompan</span></code>’s input so a slow move glides (looks#84), or 1.</p>
-<p><code class="docutils literal notranslate"><span class="pre">zoompan</span></code> rounds the window corner to whole input pixels. When the fastest window
-edge moves under <a class="reference internal" href="#looks.motion.SLOW_MOVE_PX_PER_FRAME" title="looks.motion.SLOW_MOVE_PX_PER_FRAME"><code class="xref py py-data docutils literal notranslate"><span class="pre">SLOW_MOVE_PX_PER_FRAME</span></code></a> output pixels per frame, that rounding
-shows. Scaling the input to <code class="docutils literal notranslate"><span class="pre">k</span></code> times the delivery size makes one rounding step
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(k</span> <span class="pre">*</span> <span class="pre">w)</span></code> of an output pixel (<code class="docutils literal notranslate"><span class="pre">w</span></code> the smallest window fraction), so <code class="docutils literal notranslate"><span class="pre">k</span></code> is
-the smallest integer bringing that under <a class="reference internal" href="#looks.motion.STEP_TARGET_PX" title="looks.motion.STEP_TARGET_PX"><code class="xref py py-data docutils literal notranslate"><span class="pre">STEP_TARGET_PX</span></code></a>, at most <code class="docutils literal notranslate"><span class="pre">cap</span></code>.
-A fast move, or a static one, needs none (1).</p>
+<span class="sig-prename descclassname"><span class="pre">looks.motion.</span></span><span class="sig-name descname"><span class="pre">oversample_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyframes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/motion.html#oversample_factor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#looks.motion.oversample_factor" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#looks.motion.oversample_factor'">¶</a></dt>
+<dd><p>How many times the delivery size the moving filter’s input should be, so a slow
+move glides (looks#84); 1 when nothing needs doing.</p>
+<p>The filter rounds the window corner to whole input pixels. Where the fastest window
+edge moves under <a class="reference internal" href="#looks.motion.SLOW_MOVE_PX_PER_FRAME" title="looks.motion.SLOW_MOVE_PX_PER_FRAME"><code class="xref py py-data docutils literal notranslate"><span class="pre">SLOW_MOVE_PX_PER_FRAME</span></code></a> input pixels per frame, that rounding
+shows, and this is the smallest whole number that brings a rounding step under
+<a class="reference internal" href="#looks.motion.STEP_TARGET_PX" title="looks.motion.STEP_TARGET_PX"><code class="xref py py-data docutils literal notranslate"><span class="pre">STEP_TARGET_PX</span></code></a> in every slow segment, at most <code class="docutils literal notranslate"><span class="pre">cap</span></code>. A fast segment asks for
+nothing, however deep its window.</p>
+<p><code class="docutils literal notranslate"><span class="pre">source</span></code> is the size of the frame the windows are fractions of. Omitted, it is taken
+to be about the delivery size. Given, a small source delivered large is judged by its
+own pixels (it judders at speeds a big one would not), and one that already has the
+pixels needs no scaling.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">out</span> <span class="o">=</span> <span class="n">Size</span><span class="p">(</span><span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">)</span>
 </span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">slow</span> <span class="o">=</span> <span class="p">[</span><span class="n">Keyframe</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">full</span><span class="p">()),</span> <span class="n">Keyframe</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">Window</span><span class="p">(</span><span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.035</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">,</span> <span class="mf">0.93</span><span class="p">))]</span>
 </span><span id="line-3"><span class="gp">&gt;&gt;&gt; </span><span class="n">oversample_factor</span><span class="p">(</span><span class="n">slow</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
 </span><span id="line-4"><span class="go">3</span>
-</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">fast</span> <span class="o">=</span> <span class="p">[</span><span class="n">Keyframe</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">full</span><span class="p">()),</span> <span class="n">Keyframe</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">Window</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">))]</span>
-</span><span id="line-6"><span class="gp">&gt;&gt;&gt; </span><span class="n">oversample_factor</span><span class="p">(</span><span class="n">fast</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
-</span><span id="line-7"><span class="go">1</span>
+</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">oversample_factor</span><span class="p">(</span><span class="n">slow</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">Size</span><span class="p">(</span><span class="mi">7680</span><span class="p">,</span> <span class="mi">4320</span><span class="p">))</span>
+</span><span id="line-6"><span class="go">1</span>
+</span><span id="line-7"><span class="gp">&gt;&gt;&gt; </span><span class="n">fast</span> <span class="o">=</span> <span class="p">[</span><span class="n">Keyframe</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Window</span><span class="o">.</span><span class="n">full</span><span class="p">()),</span> <span class="n">Keyframe</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">Window</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.96</span><span class="p">,</span> <span class="mf">0.96</span><span class="p">))]</span>
+</span><span id="line-8"><span class="gp">&gt;&gt;&gt; </span><span class="n">oversample_factor</span><span class="p">(</span><span class="n">fast</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+</span><span id="line-9"><span class="go">1</span>
+</span><span id="line-10"><span class="gp">&gt;&gt;&gt; </span><span class="n">oversample_factor</span><span class="p">(</span><span class="n">fast</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">Size</span><span class="p">(</span><span class="mi">480</span><span class="p">,</span> <span class="mi">270</span><span class="p">))</span>
+</span><span id="line-11"><span class="go">3</span>
 </span></code></pre></div>
 </div>
 <dl class="field-list simple">
@@ -729,6 +762,7 @@ count check — the obvious check — passes in both cases.</p></li>
 <li><a :data-current="activeSection === '#looks.motion.MAX_ZOOM'" class="reference internal" href="#looks.motion.MAX_ZOOM"><code class="docutils literal notranslate"><span class="pre">MAX_ZOOM</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.motion.MIN_WINDOW_FRACTION'" class="reference internal" href="#looks.motion.MIN_WINDOW_FRACTION"><code class="docutils literal notranslate"><span class="pre">MIN_WINDOW_FRACTION</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.motion.MotionError'" class="reference internal" href="#looks.motion.MotionError"><code class="docutils literal notranslate"><span class="pre">MotionError</span></code></a></li>
+<li><a :data-current="activeSection === '#looks.motion.OVERSAMPLE_SLACK'" class="reference internal" href="#looks.motion.OVERSAMPLE_SLACK"><code class="docutils literal notranslate"><span class="pre">OVERSAMPLE_SLACK</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.motion.PRECISION'" class="reference internal" href="#looks.motion.PRECISION"><code class="docutils literal notranslate"><span class="pre">PRECISION</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.motion.SLOW_MOVE_PX_PER_FRAME'" class="reference internal" href="#looks.motion.SLOW_MOVE_PX_PER_FRAME"><code class="docutils literal notranslate"><span class="pre">SLOW_MOVE_PX_PER_FRAME</span></code></a></li>
 <li><a :data-current="activeSection === '#looks.motion.STEP_TARGET_PX'" class="reference internal" href="#looks.motion.STEP_TARGET_PX"><code class="docutils literal notranslate"><span class="pre">STEP_TARGET_PX</span></code></a></li>
@@ -760,7 +794,7 @@ count check — the obvious check — passes in both cases.</p></li>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=0356c229"></script>
+<script src="../_static/documentation_options.js?v=e072a57b"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

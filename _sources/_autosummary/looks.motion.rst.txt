@@ -17,6 +17,7 @@ looks.motion
       SLOW_MOVE_PX_PER_FRAME
       MAX_AUTO_OVERSAMPLE
       STEP_TARGET_PX
+      OVERSAMPLE_SLACK
    
    .. rubric:: Functions
 

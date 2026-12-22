@@ -875,7 +875,7 @@ Was this implementation registered as keeping the arriving bit depth?
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### register(impl, compiler, `*`, cost=None, tags=(), known_filters=None, keeps_depth=False)
+#### register(impl, compiler, `*`, cost=None, tags=(), known_filters=None, keeps_depth=False, takes_frame=False)
 
 Record an implementation. Returns it, so this reads well inline.
 
@@ -902,6 +902,11 @@ Record an implementation. Returns it, so this reads well inline.
     depend on it (issue #52). False, the default, means “not known
     to”, and costs only a check skipped. Only an ffmpeg step can
     claim it: a frame step hands on whatever the pipe carries.
+  * **takes_frame** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Call the compiler with `frame=(width, height)` too, the
+    size of the frame that reaches the step (`None` when no clip
+    was given)? It differs from the clip’s once an earlier step
+    declared an `out_size`. Asked for, not passed to all, so a
+    compiler written to the signature above keeps working.
 * **Raises:**
   * [**ImplConflict**](#looks.ImplConflict) – If the key is taken.
   * [**RegistryError**](#looks.RegistryError) – If the key is not `<effect>.<backend>.<variant>`,
@@ -922,6 +927,13 @@ The tags of the entry registered under `key`.
 
 * **Return type:**
   [`frozenset`](https://docs.python.org/3/builtins/stdtypes.html#frozenset)
+
+#### takes_frame(key)
+
+Was this implementation registered as wanting the arriving frame’s size?
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 #### with_defaults(effect, params)
 
@@ -2839,7 +2851,7 @@ Compile a Look into a plan. No process is started and no file is written.
         the ceiling. Selection already filters by policy, so this fires
         only when nothing admissible existed.
 
-### looks.compile_motion(keyframes, `*`, output=None, fps=None, aspect_tolerance=1e-06, oversample=1)
+### looks.compile_motion(keyframes, `*`, output=None, fps=None, aspect_tolerance=1e-06, oversample=1, source=None)
 
 A camera path to an ffmpeg fragment, filter chosen by what the path does.
 
@@ -2902,30 +2914,43 @@ inside it. See [`reframe()`](#looks.reframe).
 True
 ```
 
-A slow zoom can be **oversampled** (looks#84): `zoompan` rounds its window to whole
-input pixels, so a push that moves under a pixel per frame judders. A `scale` to
-`k` times the delivery size is put ahead of it so each step falls under half an
-output pixel. `oversample="auto"` does so when some moving segment is slow, with
-`k` from `oversample_factor()` (at most `MAX_AUTO_OVERSAMPLE`); an
-integer forces that factor (a pan, which compiles to `crop`, ignores it). The default is `1` (off) for now, because the scale
-makes even an unmoved frame differ slightly from the source and consumers assert on
-the fragment’s shape; it becomes `"auto"` once they allow for it. Costs `k` squared
-pixels through `zoompan`.
+A slow move can be **oversampled** (looks#84): both filters round their window to whole
+input pixels, so a move under a pixel per frame judders. `oversample="auto"` puts a
+`scale` ahead of the filter when some moving segment is slow, by the smallest whole
+number that brings each step under half an output pixel, or as near as an input
+`MAX_AUTO_OVERSAMPLE` times the delivery size gets. A whole number asks for an
+input of about that many times the delivery size, slow or not, and nothing is added
+when the source already has it. The enlarged input is what it costs.
+
+Give `source`, the size of the incoming frame, when it is known: “slow” is then
+judged in its own pixels rather than taking it to be about the delivery size.
+
+The default is `1` (off) for now: the scale makes even an unmoved frame differ
+slightly from the source, and consumers assert on the fragment’s shape.
+
+On 4:2:0 input both filters round to EVEN pixels (measured on 9.0.1: 24 px over 48
+frames is 23 steps on `yuv444p` and 11 on `yuv420p`). An oversampled pan asks
+`crop` for `exact`; `zoompan` has no such option, so a zoom’s steps are twice
+what `"auto"` counts on, and a larger number helps.
 
 ```pycon
+>>> push = [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))]
 >>> slow = compile_motion(
-...     [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))],
-...     output=Size(1920, 1080), fps=24, oversample="auto",
+...     push, output=Size(1920, 1080), fps=24, oversample="auto", source=Size(1920, 1080)
 ... )
->>> slow.startswith("scale=5760:3240:flags=bicubic,zoompan=")
+>>> slow.startswith("scale=iw*3:ih*3:flags=bicubic,zoompan=")
 True
 ```
+
+A pan is oversampled only when it has an `output` to come back down to; `"auto"`
+also needs `fps` to tell how slow it is, and leaves the pan alone without them.
 
 * **Raises:**
   [**MotionError**](#looks.MotionError) – If a zoom is asked for without `output` and `fps`.
       They are not defaultable: `zoompan`’s own `fps` default retimes
       the clip, and there is no honest guess for a delivery size. Also if
-      `oversample` is neither `"auto"` nor a positive integer.
+      `oversample` is neither `"auto"` nor a positive whole number, or
+      forces a factor on a pan that has no `output`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 

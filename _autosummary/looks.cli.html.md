@@ -54,7 +54,7 @@ everything else, because it goes through the same chokepoint.
 | [`flicker`](#looks.cli.flicker)(chain)                              | Can this filter chain flicker? Decided by four probes, not by judgement.   |
 | [`main`](#looks.cli.main)([argv])                                | Dispatch the command table.                                                |
 | [`measure`](#looks.cli.measure)(clip, \*[, vf, frames])             | Measure a clip, optionally through a filter chain.                         |
-| [`motion`](#looks.cli.motion)(keyframes, \*[, output, fps])        | Compile a camera path into an ffmpeg fragment.                             |
+| [`motion`](#looks.cli.motion)(keyframes, \*[, output, fps, ...])   | Compile a camera path into an ffmpeg fragment.                             |
 | [`place`](#looks.cli.place)(source, target, \*[, mode, backdrop]) | The ffmpeg chain that puts a WxH source into a WxH target.                 |
 | [`terms`](#looks.cli.terms)(provider)                             | What is recorded about a provider's licence, and what tier it projects to. |
 | [`unverified`](#looks.cli.unverified)()                                | What the licence ledger could NOT verify.                                  |
@@ -135,7 +135,7 @@ comparable.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### looks.cli.motion(keyframes, `*`, output=None, fps=None)
+### looks.cli.motion(keyframes, `*`, output=None, fps=None, oversample='1', source=None)
 
 Compile a camera path into an ffmpeg fragment. RULE G’s compile half.
 
@@ -147,6 +147,11 @@ everything else compiles to `crop`.
 
 `--output` and `--fps` are needed only for a zoom, and `--fps` must be
 the SOURCE’s rate: zoompan’s own default silently restamps the clip.
+
+`--oversample auto` enlarges the input of a slow move so it glides instead of
+juddering; a whole number asks for an input about that many times the output size, and
+adds nothing when the source already has it. `--source`, the incoming frame’s size,
+makes both exact.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
