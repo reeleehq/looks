@@ -841,6 +841,32 @@ class TestSlowMovesAreOversampled:
             frag = compile_motion(pan, output=tall, fps=24, oversample="auto", source=known)
             assert _enlarged(frag, source) == times
 
+    def test_an_axis_that_stands_still_asks_for_no_pixels(self):
+        """Each case is enlarged more when the still height counts: 3, and 6."""
+        hd, tall, w = Size(1920, 1080), Size(1080, 1920), (9 / 16) ** 2
+        cases = [
+            ([(0, 0, 0.75, 1), (0.05, 0, 0.75, 1)], Size(1440, 1080), "auto"),
+            ([(0.3, 0, w, 1), (0.35, 0, w, 1)], tall, 3),
+            # `.1 + .2` is not `.3`, and is not a move either
+            ([(0.3, 0.3, w / 2, 0.5), (0.35, 0.1 + 0.2, w / 2, 0.5)], tall, 3),
+        ]
+        for windows, output, asked in cases:
+            pan = [Keyframe(10 * i, Window(*win)) for i, win in enumerate(windows)]
+            for known in (hd, None):
+                frag = compile_motion(
+                    pan, output=output, fps=24, oversample=asked, source=known
+                )
+                assert _enlarged(frag, hd) == 2
+
+    @pytest.mark.parametrize("edge, size", [(0.2, 0.6), (0.1, 0.7), (0.3, 0.4), (0.07, 0.63)])
+    def test_a_hold_is_not_a_slow_move(self, edge, size):
+        """``x + w - x - w`` is 1e-17 for some windows, which is no move at all."""
+        held = Window(edge, edge, size, size)
+        path = [Keyframe(0, Window.full()), Keyframe(0.5, held), Keyframe(3, held)]
+        assert oversample_factor(path, output=self.OUT, fps=24) == 1
+        frag = compile_motion(path, output=self.OUT, fps=24, oversample="auto")
+        assert frag.startswith("zoompan=")
+
     def test_auto_never_passes_its_cap_in_pixels(self):
         deep = [Keyframe(0, Window(0.4, 0.4, 0.1, 0.1)), Keyframe(9, Window(0.401, 0.4, 0.1, 0.1))]
         for source in (Size(160, 90), Size(640, 360), Size(1000, 200), Size(4000, 3000)):

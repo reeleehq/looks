@@ -573,6 +573,18 @@ OVERSAMPLE_SLACK = 0.02
 _Need = tuple[float, float]
 
 
+def _travel(p: Window, q: Window) -> tuple[float, float]:
+    """How far the furthest-moving edge goes from ``p`` to ``q``, per axis, as a fraction.
+
+    Under :data:`EPSILON` is standing still, as :func:`is_static` has it: ``x + w`` of two
+    identical windows need not cancel exactly, and a hold taken for a slow move would be
+    enlarged.
+    """
+    x = max(abs(q.x - p.x), abs((q.x + q.w) - (p.x + p.w)))
+    y = max(abs(q.y - p.y), abs((q.y + q.h) - (p.y + p.h)))
+    return (x if x > EPSILON else 0.0, y if y > EPSILON else 0.0)
+
+
 def _slow_need(frames: Sequence[Keyframe], size: Size, fps: float) -> _Need:
     """What the slow segments of a path over a ``size`` frame need, uncapped.
 
@@ -586,10 +598,8 @@ def _slow_need(frames: Sequence[Keyframe], size: Size, fps: float) -> _Need:
     for a, b in zip(frames, frames[1:]):
         n = (b.t - a.t) * fps  # frames in the segment
         p, q = a.window, b.window
-        travel = (
-            max(abs(q.x - p.x), abs(q.x + q.w - p.x - p.w)) * size.width / n,
-            max(abs(q.y - p.y), abs(q.y + q.h - p.y - p.h)) * size.height / n,
-        )
+        x, y = _travel(p, q)
+        travel = (x * size.width / n, y * size.height / n)
         # a hold does not move, so it cannot judder; a fast segment does not show it, and
         # does not hide a slow one elsewhere (an eased path has slow tails)
         if not 0.0 < max(travel) < SLOW_MOVE_PX_PER_FRAME:
@@ -602,11 +612,8 @@ def _slow_need(frames: Sequence[Keyframe], size: Size, fps: float) -> _Need:
 
 def _forced_need(frames: Sequence[Keyframe], k: int) -> _Need:
     """An input ``k`` times the delivery size, along the axes the path moves on."""
-    windows = [f.window for f in frames]
-    return (
-        k if len({(w.x, w.w) for w in windows}) > 1 else 0,
-        k if len({(w.y, w.h) for w in windows}) > 1 else 0,
-    )
+    moves = [_travel(a.window, b.window) for a, b in zip(frames, frames[1:])]
+    return k if any(x for x, _ in moves) else 0, k if any(y for _, y in moves) else 0
 
 
 def oversample_factor(
