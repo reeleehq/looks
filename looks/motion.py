@@ -674,7 +674,9 @@ def _multiple(
     >>> _multiple((6.33, 0), output=tall, source=hd, cap=4)
     4
     """
-    short = max(need[0] * output.width / source.width, need[1] * output.height / source.height)
+    short = max(
+        need[0] * output.width / source.width, need[1] * output.height / source.height
+    )
     m = math.ceil(short - OVERSAMPLE_SLACK)
     if cap is not None:
         room = output.width * output.height / (source.width * source.height)
