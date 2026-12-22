@@ -165,8 +165,9 @@ def motion(
     the SOURCE's rate: zoompan's own default silently restamps the clip.
 
     ``--oversample auto`` enlarges the input of a slow move so it glides instead of
-    juddering (a whole number forces the factor); ``--source``, the incoming frame's
-    size, makes that judgement exact.
+    juddering; a whole number asks for an input about that many times the output size, and
+    adds nothing when the source already has it. ``--source``, the incoming frame's size,
+    makes both exact.
     """
     from looks.geometry import GeometryError
     from looks.motion import compile_motion

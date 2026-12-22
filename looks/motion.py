@@ -60,12 +60,9 @@ remember them, the last one only when asked:
 - its ``zoom`` is one scalar, so the visible window is always geometrically
   similar to the source frame, and a window that is not is refused rather than
   distorted on one axis;
-- it **rounds the window to whole input pixels**, so a slow push stalls and jumps. A pan
-  through ``crop`` rounds too. ``compile_motion(oversample=)`` enlarges the input so a
-  step is too small to see. On 4:2:0 input both round to EVEN pixels (measured on 9.0.1:
-  24 px over 48 frames is 23 steps on ``yuv444p`` and 11 on ``yuv420p``); an oversampled
-  pan asks ``crop`` for ``exact``, ``zoompan`` has no such option, so there a step is
-  twice the size :func:`oversample_factor` counts on and a larger ``oversample`` helps.
+- it **rounds the window to whole input pixels** (even ones on 4:2:0), so a slow push
+  stalls and jumps, and a pan through ``crop`` does too. ``compile_motion(oversample=)``
+  enlarges the input until a step is too small to see.
 """
 
 from __future__ import annotations
@@ -558,20 +555,58 @@ def zoompan_fragment(
 #: frames repeat and the window then jumps (a judder, not a glide; looks#84).
 SLOW_MOVE_PX_PER_FRAME = 1.0
 
-#: The largest input scale ``oversample="auto"`` picks. Each step of the move should fall
-#: below half an output pixel, which a deep zoom would ask 20x for; the cost is the pixels
-#: through the moving filter (k squared), so the automatic choice is capped and
-#: ``oversample=`` is the way past it.
+#: How large ``oversample="auto"`` lets the moving filter's input get, in delivery sizes
+#: (each way, so 4 is at most 16 times the delivery's pixels). Each step of the move should
+#: fall below half an output pixel, which a deep zoom would ask 20x for; those pixels are
+#: the cost, so the automatic choice is capped and ``oversample=`` is the way past it.
 MAX_AUTO_OVERSAMPLE = 4
 
 #: One input pixel, as a fraction of an output pixel, that a step may not exceed.
 STEP_TARGET_PX = 0.5
 
-#: How far short of the asked size an input may fall before it is scaled by one more whole
-#: multiple. The multiple is whole so the picture's sample aspect survives (see
-#: :func:`_oversample_filter`), and without slack an input one pixel short of the target
-#: would be doubled.
-OVERSAMPLE_SLACK = 0.25
+#: How much of one more whole multiple an input may lack and still be left as it is: an
+#: input one pixel short of enough would otherwise be doubled.
+OVERSAMPLE_SLACK = 0.02
+
+#: How many input pixels a path asks for, per axis, in delivery sizes. 0: it asks nothing
+#: of that axis.
+_Need = tuple[float, float]
+
+
+def _slow_need(frames: Sequence[Keyframe], size: Size, fps: float) -> _Need:
+    """What the slow segments of a path over a ``size`` frame need, uncapped.
+
+    One rounding step is ``1 / (k * w)`` of an output pixel when the input is ``k`` times
+    the delivery size and the window ``w`` of the frame, so ``k = 1 / (STEP_TARGET_PX * w)``,
+    on each axis that moves.
+    """
+    if fps <= 0:
+        raise MotionError(f"fps must be positive; got {_num(fps)}")
+    need = [0.0, 0.0]
+    for a, b in zip(frames, frames[1:]):
+        n = (b.t - a.t) * fps  # frames in the segment
+        p, q = a.window, b.window
+        travel = (
+            max(abs(q.x - p.x), abs(q.x + q.w - p.x - p.w)) * size.width / n,
+            max(abs(q.y - p.y), abs(q.y + q.h - p.y - p.h)) * size.height / n,
+        )
+        # a hold does not move, so it cannot judder; a fast segment does not show it, and
+        # does not hide a slow one elsewhere (an eased path has slow tails)
+        if not 0.0 < max(travel) < SLOW_MOVE_PX_PER_FRAME:
+            continue
+        for axis, extent in enumerate((min(p.w, q.w), min(p.h, q.h))):
+            if travel[axis] > 0.0:
+                need[axis] = max(need[axis], 1.0 / (STEP_TARGET_PX * extent))
+    return need[0], need[1]
+
+
+def _forced_need(frames: Sequence[Keyframe], k: int) -> _Need:
+    """An input ``k`` times the delivery size, along the axes the path moves on."""
+    windows = [f.window for f in frames]
+    return (
+        k if len({(w.x, w.w) for w in windows}) > 1 else 0,
+        k if len({(w.y, w.h) for w in windows}) > 1 else 0,
+    )
 
 
 def oversample_factor(
@@ -587,10 +622,9 @@ def oversample_factor(
 
     The filter rounds the window corner to whole input pixels. Where the fastest window
     edge moves under :data:`SLOW_MOVE_PX_PER_FRAME` input pixels per frame, that rounding
-    shows. With an input ``k`` times the delivery size one rounding step is ``1 / (k * w)``
-    of an output pixel (``w`` the window's fraction on the moving axis), so ``k`` is the
-    smallest integer bringing that under :data:`STEP_TARGET_PX` in every slow segment, at
-    most ``cap``. A fast segment asks for nothing, however deep its window.
+    shows, and this is the smallest whole number that brings a rounding step under
+    :data:`STEP_TARGET_PX` in every slow segment, at most ``cap``. A fast segment asks for
+    nothing, however deep its window.
 
     ``source`` is the size of the frame the windows are fractions of. Omitted, it is taken
     to be about the delivery size. Given, a small source delivered large is judged by its
@@ -610,62 +644,59 @@ def oversample_factor(
     3
     """
     frames = _check(keyframes)
-    if fps <= 0:
-        raise MotionError(f"fps must be positive; got {_num(fps)}")
-    size = source or output
-    needed = 0.0
-    for a, b in zip(frames, frames[1:]):
-        n = (b.t - a.t) * fps  # frames in the segment
-        p, q = a.window, b.window
-        travel_x = max(abs(q.x - p.x), abs(q.x + q.w - p.x - p.w)) * size.width / n
-        travel_y = max(abs(q.y - p.y), abs(q.y + q.h - p.y - p.h)) * size.height / n
-        # a hold does not move, so it cannot judder; a fast segment does not show it, and
-        # does not hide a slow one elsewhere (an eased path has slow tails)
-        if not 0.0 < max(travel_x, travel_y) < SLOW_MOVE_PX_PER_FRAME:
-            continue
-        for travel, extent in ((travel_x, min(p.w, q.w)), (travel_y, min(p.h, q.h))):
-            if travel > 0.0:
-                needed = max(needed, 1.0 / (STEP_TARGET_PX * extent))
-    if not needed or cap < 2:
+    need = _slow_need(frames, source or output, fps)
+    if not any(need) or cap < 2:
         return 1
-    k = max(2, min(cap, math.ceil(needed)))
-    if source is not None and _whole_multiple(k, output=output, source=source) == 1:
+    if source and _multiple(need, output=output, source=source, cap=cap) == 1:
         return 1
-    return k
+    return max(2, min(cap, math.ceil(max(need) - OVERSAMPLE_SLACK)))
 
 
-def _whole_multiple(k: int, *, output: Size, source: Size) -> int:
-    """The whole number to scale ``source`` by so it is about ``k`` times ``output``.
+def _multiple(
+    need: _Need, *, output: Size, source: Size, cap: Optional[int] = None
+) -> int:
+    """The whole number to scale ``source`` by so it has the pixels ``need`` asks for.
 
-    Never below 1: an input larger than asked is left as it is.
+    Never below 1 (an input with more is left as it is), and with a ``cap``, never past
+    ``cap`` squared times the delivery's pixels. Only an axis with a need counts: a 16:9
+    frame panned sideways for a 9:16 delivery is not enlarged for the height it keeps.
 
-    >>> _whole_multiple(3, output=Size(1920, 1080), source=Size(1920, 1080))
-    3
-    >>> _whole_multiple(3, output=Size(1920, 1080), source=Size(8000, 4500))
-    1
+    >>> hd, tall = Size(1920, 1080), Size(1080, 1920)
+    >>> _multiple((3, 3), output=hd, source=hd), _multiple((3, 3), output=hd, source=Size(8000, 4500))
+    (3, 1)
+    >>> _multiple((6.33, 0), output=tall, source=hd, cap=4)
+    4
     """
-    short = max(k * output.width / source.width, k * output.height / source.height)
-    return max(1, math.ceil(short - OVERSAMPLE_SLACK))
+    short = max(need[0] * output.width / source.width, need[1] * output.height / source.height)
+    m = math.ceil(short - OVERSAMPLE_SLACK)
+    if cap is not None:
+        room = output.width * output.height / (source.width * source.height)
+        m = min(m, math.floor(cap * math.sqrt(room)))
+    return max(1, m)
 
 
-def _oversample_filter(k: int, *, output: Size, source: Optional[Size]) -> str:
-    """The ``scale`` that gives the moving filter an input about ``k`` times ``output``.
+def _oversample_filter(
+    need: _Need, *, output: Size, source: Optional[Size], cap: Optional[int] = None
+) -> str:
+    """The ``scale`` that gives the moving filter the input ``need`` asks for, or ``""``.
 
-    Both axes are multiplied by the same whole number. Scaling to ``k`` times the delivery
-    size instead would change the frame's aspect whenever the source's differs, and
-    ``scale`` records that in the sample aspect ratio, which ``zoompan`` passes on: a 4:3
-    source came out 640x360 with SAR 3:4, and a reframe one pixel off 16:9 with SAR
-    321:320, which ``concat`` refuses. It only ever scales up. Empty when the known
-    ``source`` needs nothing; with no ``source``, ffmpeg works the multiple out.
+    Both axes are multiplied by the same whole number (:func:`_multiple`). Scaling to
+    ``k`` times the delivery size instead would change the frame's aspect whenever the
+    source's differs, and ``scale`` records that in the sample aspect ratio, which
+    ``zoompan`` passes on: a 4:3 source came out 640x360 with SAR 3:4, and a reframe one
+    pixel off 16:9 with SAR 321:320, which ``concat`` refuses. With no ``source``, ffmpeg
+    works the same number out from the frame it is given.
     """
+    if not any(need):
+        return ""
     if source is not None:
-        m = _whole_multiple(k, output=output, source=source)
+        m = _multiple(need, output=output, source=source, cap=cap)
         return "" if m == 1 else f"scale=iw*{m}:ih*{m}:flags=bicubic,"
-    m = (
-        f"max(1,ceil(max({output.width * k}/iw,{output.height * k}/ih)"
-        f"-{_num(OVERSAMPLE_SLACK)}))"
-    )
-    return f"scale=w='iw*{m}':h='ih*{m}':flags=bicubic,"
+    wide, high = _num(need[0] * output.width), _num(need[1] * output.height)
+    m = f"ceil(max({wide}/iw,{high}/ih)-{_num(OVERSAMPLE_SLACK)})"
+    if cap is not None:
+        m = f"min({m},floor({cap}*sqrt({output.width * output.height}/(iw*ih))))"
+    return f"scale=w='iw*max(1,{m})':h='ih*max(1,{m})':flags=bicubic,"
 
 
 def _checked_oversample(value: Union[int, float, str]) -> Union[int, str]:
@@ -740,16 +771,23 @@ def compile_motion(
     True
 
     A slow move can be **oversampled** (looks#84): both filters round their window to whole
-    input pixels, so a move under a pixel per frame judders. A ``scale`` up to about ``k``
-    times the delivery size is put ahead of the filter, so each step falls under half an
-    output pixel. ``oversample="auto"`` does so when some moving segment is slow, with
-    ``k`` from :func:`oversample_factor` (at most :data:`MAX_AUTO_OVERSAMPLE`); a whole
-    number forces that factor. Give ``source``, the size of the incoming frame, when it is
-    known: "slow" is then judged in its own pixels rather than taking it to be about the
-    delivery size. Either way the input is only ever scaled up. The default is ``1`` (off)
-    for now, because the scale makes even an unmoved frame differ slightly from the source
-    and consumers assert on the fragment's shape; it becomes ``"auto"`` once they allow
-    for it. Costs ``k`` squared pixels through the filter.
+    input pixels, so a move under a pixel per frame judders. ``oversample="auto"`` puts a
+    ``scale`` ahead of the filter when some moving segment is slow, by the smallest whole
+    number that brings each step under half an output pixel, or as near as an input
+    :data:`MAX_AUTO_OVERSAMPLE` times the delivery size gets. A whole number asks for an
+    input of about that many times the delivery size, slow or not, and nothing is added
+    when the source already has it. The enlarged input is what it costs.
+
+    Give ``source``, the size of the incoming frame, when it is known: "slow" is then
+    judged in its own pixels rather than taking it to be about the delivery size.
+
+    The default is ``1`` (off) for now: the scale makes even an unmoved frame differ
+    slightly from the source, and consumers assert on the fragment's shape.
+
+    On 4:2:0 input both filters round to EVEN pixels (measured on 9.0.1: 24 px over 48
+    frames is 23 steps on ``yuv444p`` and 11 on ``yuv420p``). An oversampled pan asks
+    ``crop`` for ``exact``; ``zoompan`` has no such option, so a zoom's steps are twice
+    what ``"auto"`` counts on, and a larger number helps.
 
     >>> push = [Keyframe(0, Window.full()), Keyframe(10, Window(0.035, 0.035, 0.93, 0.93))]
     >>> slow = compile_motion(
@@ -773,10 +811,13 @@ def compile_motion(
 
     def scaled(path, size: Optional[Size]) -> str:
         """The scale ahead of the filter that runs ``path`` over a ``size`` frame."""
-        k = oversample
-        if k == "auto":
-            k = oversample_factor(path, output=output, fps=fps, source=size)
-        return "" if k == 1 else _oversample_filter(k, output=output, source=size)
+        if oversample == 1:
+            return ""
+        if oversample == "auto":
+            need, cap = _slow_need(path, size or output, fps), MAX_AUTO_OVERSAMPLE
+        else:
+            need, cap = _forced_need(path, oversample), None
+        return _oversample_filter(need, output=output, source=size, cap=cap)
 
     if not zooms(frames):
         fragment = crop_fragment(frames)

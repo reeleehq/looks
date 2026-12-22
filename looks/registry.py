@@ -78,7 +78,7 @@ class UnknownImpl(RegistryError):
 class _Entry:
     """One registration: the declaration, the code, and what the registrant measured."""
 
-    __slots__ = ("impl", "compiler", "cost", "tags", "keeps_depth")
+    __slots__ = ("impl", "compiler", "cost", "tags", "keeps_depth", "takes_frame")
 
     def __init__(
         self,
@@ -87,12 +87,14 @@ class _Entry:
         cost: Optional[CostFn],
         tags: frozenset,
         keeps_depth: bool,
+        takes_frame: bool,
     ) -> None:
         self.impl = impl
         self.compiler = compiler
         self.cost = cost
         self.tags = tags
         self.keeps_depth = keeps_depth
+        self.takes_frame = takes_frame
 
 
 class EffectRegistry:
@@ -144,6 +146,7 @@ class EffectRegistry:
         tags: Sequence[str] = (),
         known_filters: Optional[frozenset] = None,
         keeps_depth: bool = False,
+        takes_frame: bool = False,
     ) -> ImplRef:
         """Record an implementation. Returns it, so this reads well inline.
 
@@ -170,6 +173,11 @@ class EffectRegistry:
                 depend on it (issue #52). False, the default, means "not known
                 to", and costs only a check skipped. Only an ffmpeg step can
                 claim it: a frame step hands on whatever the pipe carries.
+            takes_frame: Call the compiler with ``frame=(width, height)`` too, the
+                size of the frame that reaches the step (``None`` when no clip
+                was given)? It differs from the clip's once an earlier step
+                declared an ``out_size``. Asked for, not passed to all, so a
+                compiler written to the signature above keeps working.
 
         Raises:
             ImplConflict: If the key is taken.
@@ -205,7 +213,7 @@ class EffectRegistry:
             if impl.requires_filters:
                 self._check_filters(impl, known_filters)
         self._by_key[impl.impl] = _Entry(
-            impl, compiler, cost, frozenset(tags), keeps_depth
+            impl, compiler, cost, frozenset(tags), keeps_depth, takes_frame
         )
         self._by_effect.setdefault(impl.effect, []).append(impl.impl)
         return impl
@@ -366,6 +374,10 @@ class EffectRegistry:
     def keeps_depth(self, key: str) -> bool:
         """Was this implementation registered as keeping the arriving bit depth?"""
         return self._entry(key).keeps_depth
+
+    def takes_frame(self, key: str) -> bool:
+        """Was this implementation registered as wanting the arriving frame's size?"""
+        return self._entry(key).takes_frame
 
     def _entry(self, key: str) -> _Entry:
         try:

@@ -713,6 +713,16 @@ def _repeated_frames(fragment, *, size, pix_fmt, seconds=2, fps=24):
     return sum(a == b for a, b in zip(md5s, md5s[1:]))
 
 
+def _enlarged(fragment, source):
+    """The whole number ``fragment`` scales a ``source`` frame by (1: it does not)."""
+    if not fragment.startswith("scale="):
+        return 1
+    asked = re.match(r"scale=(?:w=')?iw\*(.+?)(?:':h='|:ih\*)", fragment)[1]
+    names = {"iw": source.width, "ih": source.height, "min": min, "max": max}
+    names.update(ceil=math.ceil, floor=math.floor, sqrt=math.sqrt)
+    return eval(asked, {"__builtins__": {}}, names)
+
+
 class TestSlowMovesAreOversampled:
     """looks#84: ``zoompan`` rounds its window to whole input pixels, so a slow push
     stalls and jumps. A slow move is scaled up first; a fast one is left alone."""
@@ -724,7 +734,9 @@ class TestSlowMovesAreOversampled:
     def test_a_slow_push_gets_a_scale_ahead_of_zoompan(self):
         frag = compile_motion(self.SLOW, output=self.OUT, fps=24, oversample="auto")
         # with no source size, ffmpeg works the multiple out
-        m = "max(1,ceil(max(1920/iw,1080/ih)-0.25))"
+        need = 2 / 0.97  # half a pixel, at the narrowest window
+        m = f"ceil(max({640 * need:.6f}/iw,{360 * need:.6f}/ih)-0.02)"
+        m = f"max(1,min({m},floor(4*sqrt(230400/(iw*ih)))))"
         assert frag.startswith(f"scale=w='iw*{m}':h='ih*{m}':flags=bicubic,zoompan=")
         known = compile_motion(
             self.SLOW, output=self.OUT, fps=24, oversample="auto", source=self.OUT
@@ -817,6 +829,30 @@ class TestSlowMovesAreOversampled:
     def test_a_pan_is_judged_on_the_axis_it_moves_along(self):
         down = [Keyframe(0, Window(0, 0, 1, 0.25)), Keyframe(10, Window(0, 0.02, 1, 0.25))]
         assert oversample_factor(down, output=self.OUT, fps=24, cap=50) == 8
+
+    @pytest.mark.parametrize("source, times", [(Size(1920, 1080), 4), (Size(3840, 2160), 2)])
+    def test_a_pan_across_aspects_is_enlarged_for_the_axis_it_moves_along(self, source, times):
+        """The height a 9:16 crop keeps does not move, so it asks for no pixels; the
+        larger source has more of the ones that do."""
+        tall = Size(1080, 1920)
+        width = (9 / 16) ** 2
+        pan = [Keyframe(0, Window(0.3, 0, width, 1)), Keyframe(10, Window(0.35, 0, width, 1))]
+        for known in (source, None):
+            frag = compile_motion(pan, output=tall, fps=24, oversample="auto", source=known)
+            assert _enlarged(frag, source) == times
+
+    def test_auto_never_passes_its_cap_in_pixels(self):
+        deep = [Keyframe(0, Window(0.4, 0.4, 0.1, 0.1)), Keyframe(9, Window(0.401, 0.4, 0.1, 0.1))]
+        for source in (Size(160, 90), Size(640, 360), Size(1000, 200), Size(4000, 3000)):
+            frag = compile_motion(
+                deep, output=self.OUT, fps=24, oversample="auto", source=source
+            )
+            m = _enlarged(frag, source)
+            pixels = source.width * source.height
+            assert m == 1 or m * m * pixels <= 16 * 640 * 360
+        # and ffmpeg, left to work it out, lands on the same number
+        unknown = compile_motion(deep, output=self.OUT, fps=24, oversample="auto")
+        assert _enlarged(unknown, Size(640, 360)) == 4
 
     def test_a_reframed_zoom_is_judged_on_what_the_crop_leaves(self):
         """The crop runs first, so the scale answers for the cropped frame's pixels."""
